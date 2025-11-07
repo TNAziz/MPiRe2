@@ -24,6 +24,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 def run_script(script_name, description):

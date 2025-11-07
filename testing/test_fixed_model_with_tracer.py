@@ -15,6 +15,9 @@ import sys
 import shutil
 from pathlib import Path
 
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 def backup_and_modify_contam():
@@ -124,7 +127,7 @@ def main():
             return False
 
         # Step 3: Run fixed Crank-Nicolson model with tracer parameters
-        if not run_model('kvalitetCHwComm_LW_CrankNicolson.py',
+        if not run_model('transport.py',
                         "STEP 3: Running FIXED Crank-Nicolson Model (Conservative Tracer)"):
             print("\nERROR: Transport model failed")
             return False

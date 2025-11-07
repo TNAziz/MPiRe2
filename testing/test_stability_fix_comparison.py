@@ -18,6 +18,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 def setup_tracer_params():
@@ -67,7 +70,7 @@ def restore_files(contam_backup, cin_backup):
 
 def restore_original_model():
     """Create/restore the unfixed version of the model"""
-    fixed_model = Path('kvalitetCHwComm_LW_CrankNicolson.py')
+    fixed_model = Path('transport.py')
     unfixed_model = Path('kvalitetCHwComm_LW_CrankNicolson_UNFIXED.py')
 
     # Read the fixed model
@@ -237,7 +240,7 @@ def main():
         print("\n" + "="*70)
         print("Running FIXED (stability-corrected) model...")
         print("="*70)
-        output_fixed = run_model('kvalitetCHwComm_LW_CrankNicolson.py')
+        output_fixed = run_model('transport.py')
         error_fixed = extract_mass_balance(output_fixed)
 
         # Read fixed output concentration

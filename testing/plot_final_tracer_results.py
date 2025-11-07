@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
+import sys
 """
 Generate final comparison plot showing the complete fix validation
 """
 
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 ensure_directories()

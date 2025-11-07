@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import sys
 """
 Conservative Tracer Transport Model - RK2 VERSION
 Based on kvalitetCHwComm_LW_CrankNicolson_Tracer_FINAL.py
@@ -18,6 +19,10 @@ RK2 upgrade: November 2025
 """
 
 import numpy as np
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 def thomas_algorithm(a, b, c, d):

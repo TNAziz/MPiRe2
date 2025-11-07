@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import sys
 """
 Created on Sat May 30 11:22:10 2014
 
@@ -6,6 +7,10 @@ Created on Sat May 30 11:22:10 2014
 """
 
 import numpy as np
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import input_path, output_path, ensure_directories
 

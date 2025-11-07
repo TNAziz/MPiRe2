@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import sys
 """
 Conservative Tracer Transport Model using Crank-Nicolson Method
 Based on kvalitetCHwComm_LW_CrankNicolson.py
@@ -14,6 +15,10 @@ Key simplifications:
 """
 
 import numpy as np
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import input_path, output_path, ensure_directories
 

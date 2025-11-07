@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import sys
 """
 Conservative Tracer Transport Model - MASS BALANCE CORRECTED
 Based on kvalitetCHwComm_LW_CrankNicolson.py
@@ -11,6 +12,10 @@ This fixes the 100% mass loss error that occurs when tracer enters with no pond 
 """
 
 import numpy as np
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import input_path, output_path, ensure_directories
 

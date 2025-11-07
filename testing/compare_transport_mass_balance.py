@@ -1,10 +1,16 @@
 """
+import sys
 Compare mass balance between Explicit and Crank-Nicolson transport models.
 
 Analyzes contaminant mass conservation for both numerical schemes.
 """
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import output_path, plot_path
 
 print("=" * 80)

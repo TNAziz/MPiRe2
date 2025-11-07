@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
+import sys
 """
 Debug mass accounting in detail - trace the first few time steps
 """
 
 import numpy as np
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path
 
 # Load all data

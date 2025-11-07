@@ -1,7 +1,14 @@
 import contextlib
+import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
+from pathlib import Path
 import numpy as np
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import input_path, plot_path
 from smooth_hydrograph import apply_gaussian_smoothing

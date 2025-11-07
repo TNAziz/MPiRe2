@@ -1,4 +1,5 @@
 """
+import sys
 Resample the new hydrograph data to match the model's time step.
 
 Reads hydrograph.txt with irregular time steps and flow in L/s,
@@ -6,6 +7,9 @@ then interpolates to regular 30-second intervals with flow in m³/s.
 """
 import numpy as np
 from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import BASE_DIR, input_path
 
 # Read the new hydrograph data

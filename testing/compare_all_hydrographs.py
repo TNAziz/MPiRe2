@@ -1,9 +1,13 @@
 """
+import sys
 Compare the original, smoothed, and resampled hydrographs.
 """
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, plot_path, BASE_DIR
 
 # Load all hydrograph versions

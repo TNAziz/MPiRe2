@@ -1,4 +1,5 @@
 """
+import sys
 Comprehensive mass balance analysis for bioretention model.
 
 Analyzes conservation of mass by comparing:
@@ -10,7 +11,12 @@ Analyzes conservation of mass by comparing:
 Uses the resampled hydrograph for smooth, stable simulation.
 """
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, plot_path
 
 # Read time step from geom.txt

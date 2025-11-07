@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import sys
 """
 Detailed diagnostics to identify sources of the remaining 1.5% mass balance error
 
@@ -11,7 +12,12 @@ This script analyzes:
 """
 
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, ensure_directories
 
 def thomas_algorithm(a, b, c, d):
