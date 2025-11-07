@@ -331,20 +331,26 @@ for t in range(len(Qfs)-1):
     # End of sub-step loop - cf and skp now contain the final values after all sub-steps
 
     #==============================================================================
-    #         Saturated zone calculation (two-site sorption)
+    #         Saturated zone calculation (two-site sorption - CONSISTENT with filter)
     #==============================================================================
-    # Two-site model:
-    # - Equilibrium fraction (fe2): Instantaneous, appears as ro*fe2*Kd2 terms
-    # - Kinetic fraction (1-fe2): Rate-limited, appears in CC kinetic term
+    # Two-site model (consistent with filter formulation):
+    # - Equilibrium fraction (fe2): IMPLICIT via retardation R_sz = 1 + ρ×fe2×Kd2/nsz
+    # - Kinetic fraction (1-fe2): EXPLICIT via rate equation
 
-    AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe2*Kd2*Abott))  # Equilibrium sorption
-    BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*Abott*dt)
+    # Calculate retardation factor for submerged zone
+    R_sz = 1 + ro * fe2 * Kd2 / nsz
+
+    # Mass balance with retardation (equilibrium sorption implicit in R_sz)
+    AA = np.float64(cS[t]*(hsz[t]*nsz*R_sz*Abott))  # Retarded water volume
+    BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*R_sz*Abott*dt)
 
     # Kinetic fraction: target is (1-fe2)×Kd2×C
     S_k_eq_sz = (1 - fe2) * Kd2 * cS[t]
+    # Kinetic sorption: Semi-implicit formulation (different from filter's Crank-Nicolson)
+    # Do NOT divide by R_sz here - the mass balance structure is different
     CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*(S_k_eq_sz - sKS[t])*dt)
 
-    DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*Abott*dt)
+    DD = np.float64(hsz[t+1]*nsz*R_sz*Abott+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*R_sz*Abott*dt)
 
     next_cS = np.float64((AA+BB-CC)/DD) if DD > 0 else 0.0
     cS.append(max(next_cS, 0.0))
