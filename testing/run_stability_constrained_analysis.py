@@ -1,7 +1,15 @@
 import shutil
+import sys
+from pathlib import Path
 import subprocess
+from pathlib import Path
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import (
     ensure_directories,
@@ -195,12 +203,12 @@ def run_stability_constrained_analysis():
     pulse_cin_file = input_path('Cin_pulse.txt')
     cin_backup_file = tmp_path('Cin_backup.txt')
 
-    flow_file = input_path('C2D12012.txt')
+    flow_file = input_path('hydrograph.txt')
     pet_file = input_path('PET.txt')
     flow_backup_file = tmp_path('flow_backup.txt')
     pet_backup_file = tmp_path('pet_backup.txt')
 
-    hydraulic_model = 'BioretentionFieldCell2_LW.py'
+    hydraulic_model = 'hydraulics.py'
     cn_model = 'kvalitetCHwComm_LW_CrankNicolson_Tracer_Fixed.py'
     explicit_model = 'kvalitetCHwComm_LW_Tracer_Fixed.py'
 

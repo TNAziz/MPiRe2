@@ -1,7 +1,15 @@
 import shutil
+import sys
+from pathlib import Path
 import subprocess
+from pathlib import Path
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from project_paths import (
     ensure_directories,

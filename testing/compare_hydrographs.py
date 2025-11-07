@@ -1,11 +1,17 @@
 """Compare original and smoothed hydrographs"""
+import sys
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, plot_path
 
 # Load data
-original = np.loadtxt(input_path("C2D12012.txt"))
-smoothed = np.loadtxt(input_path("C2D12012_smoothed.txt"))
+original = np.loadtxt(input_path("hydrograph.txt"))
+smoothed = np.loadtxt(input_path("hydrograph_smoothed.txt"))
 
 # Create time array (assuming each point is a time step)
 time = np.arange(len(original))

@@ -1,4 +1,5 @@
 """
+import sys
 Comprehensive mass balance analysis for bioretention model.
 
 Analyzes conservation of mass by comparing:
@@ -10,7 +11,12 @@ Analyzes conservation of mass by comparing:
 Uses the resampled hydrograph for smooth, stable simulation.
 """
 import numpy as np
+from pathlib import Path
 import matplotlib.pyplot as plt
+from pathlib import Path
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from project_paths import input_path, output_path, plot_path
 
 # Read time step from geom.txt
@@ -18,7 +24,7 @@ geom_lines = input_path('geom.txt').read_text().splitlines()
 dt = float(geom_lines[3])  # seconds
 
 # Load input hydrograph
-Qin = np.loadtxt(input_path("C2D12012_resampled.txt"))
+Qin = np.loadtxt(input_path("hydrograph_resampled.txt"))
 
 # Load output files from the hydraulic model
 try:
@@ -61,7 +67,7 @@ design_lines = input_path('design.txt').read_text().splitlines()
 
 print("=" * 80)
 print("MASS BALANCE ANALYSIS - BIORETENTION MODEL")
-print("Using Resampled Hydrograph (C2D12012_resampled.txt)")
+print("Using Resampled Hydrograph (hydrograph_resampled.txt)")
 print("=" * 80)
 
 # Calculate volumes (integrate flows over time)
@@ -215,7 +221,7 @@ results_file = output_path("mass_balance_summary.txt")
 with open(results_file, 'w') as f:
     f.write("=" * 80 + "\n")
     f.write("MASS BALANCE ANALYSIS - BIORETENTION MODEL\n")
-    f.write("Using Resampled Hydrograph (C2D12012_resampled.txt)\n")
+    f.write("Using Resampled Hydrograph (hydrograph_resampled.txt)\n")
     f.write("=" * 80 + "\n\n")
     f.write("VOLUME BUDGET (m³)\n")
     f.write("-" * 80 + "\n")

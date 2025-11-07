@@ -4,45 +4,77 @@ Original model was developed by Anja Randelovic
 Modifications by: Leah Weaver
 Modification by: Tarek Aziz
 
-This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and related **water-quality/transport solvers** (`kvalitetCHwComm_*.py`) used to evaluate a bioretention cell. Recent additions introduce Crank–Nicolson transport variants plus scripts for numerical-stability and mass-conservation experiments.
+This repository contains a **hydraulic model** (`hydraulics.py`) and **water-quality/transport solver** (`transport.py`) for evaluating bioretention cell performance. The transport solver uses the Crank-Nicolson implicit scheme with critical stability fixes for accurate mass balance.
 
 ## Repository Layout
 
 ```
 data/
-  inputs/        # Required inflow, geometry, and parameter TXT files (+ their ReadMe notes)
+  inputs/        # Required inflow, geometry, and parameter TXT files
   tmp/           # Scratch space that scripts use for backups (ignored by git)
 outputs/         # Generated hydraulic/transport time series and plots (ignored by git)
-project_paths.py # Central helper for locating inputs/outputs from any script
-*.py             # Hydraulic model, transport solvers, and analysis utilities
+testing/         # Test cases, diagnostic tools, and validation scripts
+
+# Main models (production code)
+hydraulics.py         # Hydraulic model (pond, filter, submerged zone)
+transport.py          # Transport model (Crank-Nicolson with stability fix)
+project_paths.py      # Central helper for locating inputs/outputs
+smooth_hydrograph.py  # Hydrograph smoothing utility
 ```
 
 All scripts resolve file locations via `project_paths.py`, so they can be run from any working directory without manual path edits.
 
+## ⚡ Important: Stability Fix (November 2025)
+
+A **critical numerical stability issue** was discovered and fixed in the Crank-Nicolson transport model (now renamed to `transport.py`).
+
+**Problem:** Pond concentration equation became unstable when pond depth was very shallow (e.g., during storm start/end), causing:
+- Mass balance errors of 18-21%
+- Non-physical concentration spikes (2-3× input values)
+- Incorrect contaminant removal predictions
+
+**Solution:** Added Courant-based stability check. When pond is too shallow for the time step, the model uses instantaneous passthrough instead of the unstable mixing equation.
+
+**Results:** Mass balance error reduced from 18% to 1.5% ✅
+
+📖 **See:** `STABILITY_FIX_USER_GUIDE.md` for full details
+🔍 **Quick Check:** `QUICK_REFERENCE_STABILITY_FIX.md`
+🧪 **Test:** Run `python testing/test_fixed_model_with_tracer.py` to verify
+
+**Impact:** All simulations will be more accurate, especially for small storms and shallow ponding scenarios. No input file changes needed.
+
 ## Core Workflow
 
-1. **Hydraulics** – run `BioretentionFieldCell2_LW.py` to simulate pond, filter, and submerged-zone flows. Results are written to `outputs/OUTPUTC2.txt` (full time series) and `outputs/OUTPUTC2f.txt` (pipe discharge helper).
-2. **Water quality / transport** – choose one of the `kvalitetCHwComm_*.py` solvers:
-   - `kvalitetCHwComm_LW.py`: original explicit formulation with reactions and sorption.
-   - `kvalitetCHwComm_LW_CrankNicolson.py`: implicit Crank–Nicolson variant with full chemistry.
-   - `*_Tracer*` variants: conservative tracer scenarios (no sorption/reaction) used to stress-test stability and mass balance.
-3. Inspect the resulting concentration (`outputs/outC*.txt`) and mass flux (`outputs/outM*.txt`) files or generate comparison plots with `plot_comparison.py` / `plot_hydrograph.py`.
+1. **Hydraulics** – Run `hydraulics.py` to simulate pond, filter, and submerged-zone flows
+   - Input: `data/inputs/hydrograph_resampled.txt` (inflow time series)
+   - Output: `outputs/OUTPUTC2.txt` (complete hydraulic results)
 
-## Scenario & Analysis Utilities
+2. **Transport** – Run `transport.py` to simulate contaminant fate and transport
+   - Input: Hydraulic results from step 1 + contaminant properties
+   - Output: `outputs/outC*.txt` (concentration) and `outputs/outM*.txt` (mass flux)
 
-| Script | Purpose |
-| --- | --- |
-| `run_sensitivity_analysis.py` | Sweeps time-step multipliers for the Crank–Nicolson tracer model, recomputes mass-balance error, and plots error vs. `dt`. |
-| `run_sensitivity_analysis_comprehensive.py` | For each `dt`, reruns hydraulics plus both transport schemes, compares their mass-balance errors, and produces side-by-side plots. |
-| `run_stability_constrained_analysis.py` | Adjusts spatial resolution (`n`) and automatically selects a stable `dt` (Courant & diffusion-limited), then compares explicit vs. implicit performance. |
-| `analyze_stability_criteria.py` | Prints Courant/Péclet/diffusion numbers for a range of time steps and saves a four-panel diagnostic plot. |
-| `plot_comparison.py`, `plot_hydrograph.py` | Quick Matplotlib helpers for concentration comparisons and raw vs. smoothed inflow hydrographs. |
+3. **Analyze** – Inspect the resulting concentration and mass flux time series
 
-All analysis scripts:
+**Optional:**
+- Test with conservative tracers: See `testing/` directory for tracer test variants
+- Generate diagnostic plots: See `testing/plot_*.py` scripts
+- Run validation tests: See `testing/test_*.py` scripts
 
-- Expect baseline inputs in `data/inputs/`.
-- Generate temporary backups in `data/tmp/`.
-- Write plots under `outputs/plots/` (ignored by git, but folders are kept via `.gitkeep`).
+## Testing and Validation
+
+The `testing/` directory contains comprehensive test suites, diagnostic tools, and validation scripts:
+
+- **Conservative tracer tests**: Validate mass balance with non-reactive tracers
+- **Diagnostic tools**: Analyze error sources, stability criteria, and mass balance
+- **Comparison scripts**: Compare different model versions and numerical schemes
+- **Test runners**: Automated validation of stability fixes
+
+See `testing/README.md` for complete documentation of all testing tools.
+
+Key testing scripts:
+- `testing/test_fixed_model_with_tracer.py` - Validate the stability fix
+- `testing/diagnose_remaining_error.py` - Analyze sources of remaining error
+- `testing/compare_rk2_vs_euler.py` - Compare numerical schemes
 
 ## Input Data
 
@@ -50,14 +82,14 @@ Place the following files in `data/inputs/` (already included here, along with t
 
 | File | Description |
 | --- | --- |
-| `geom.txt` | Geometry: media area, depth, vertical discretization (`n`), base `dt`. |
-| `design.txt` | Design parameters (pond area, initial depth, etc.). |
-| `koef.txt`, `koeficijenti.txt` | Hydraulic and transport coefficients. |
-| `contam.txt` | Contaminant properties (half-life, sorption coefficients, etc.). |
-| `C2D12012.txt` | Inflow hydrograph (m³/s). |
-| `Cin.txt`, `Cin_pulse.txt` | Influent concentration time series (standard and pulse scenarios). |
-| `PET.txt` | Potential evapotranspiration series. |
-| `*.ReadMe.txt` | Original documentation for each data set (kept alongside the files). |
+| `hydrograph.txt` | Inflow hydrograph time series (m³/s) |
+| `hydrograph_resampled.txt` | Resampled version used by `hydraulics.py` |
+| `geom.txt` | Geometry: media area, depth, vertical discretization (`n`), base `dt` |
+| `design.txt` | Design parameters (pond area, initial depth, etc.) |
+| `koef.txt`, `koeficijenti.txt` | Hydraulic and transport coefficients |
+| `contam.txt` | Contaminant properties (half-life, sorption coefficients, etc.) |
+| `Cin.txt`, `Cin_pulse.txt` | Influent concentration time series (standard and pulse scenarios) |
+| `PET.txt` | Potential evapotranspiration series |
 
 If you modify any of these inputs, re-run the hydraulic model before executing transport or analysis scripts so downstream calculations stay consistent.
 
@@ -67,27 +99,26 @@ If you modify any of these inputs, re-run the hydraulic model before executing t
 - `numpy` and `matplotlib` (see `requirements.txt` for suggested minimum versions).
 - No third-party packages beyond the standard scientific stack are required.
 
-### Hydrograph smoothing & plotting
-
-Run the following to regenerate the smoothed inflow used for plotting and to produce an “Original vs. Smoothed” hydrograph like the reference figure:
+### Basic Execution
 
 ```bash
-python smooth_hydrograph.py   # optional; plot_hydrograph.py will smooth on the fly if needed
-python plot_hydrograph.py     # writes outputs/plots/hydrograph_comparison.png (hours on x-axis, L/s on y-axis)
+# 1. Run hydraulic simulation
+python hydraulics.py
+
+# 2. Run transport simulation
+python transport.py
+
+# 3. Optional: run validation tests
+python testing/test_fixed_model_with_tracer.py
 ```
 
-Execution order examples:
+### Optional: Hydrograph Processing
 
 ```bash
-# 1. Hydraulics
-python BioretentionFieldCell2_LW.py
+# Generate smoothed version of input hydrograph
+python smooth_hydrograph.py
 
-# 2. Original transport solver
-python kvalitetCHwComm_LW.py
-
-# 3. Optional tracer stability analysis
-python run_sensitivity_analysis.py
-python analyze_stability_criteria.py
+# This creates hydrograph_smoothed.txt from hydrograph.txt
 ```
 
 Each script writes status messages describing which files are read/written. Because outputs land in `outputs/`, you can wipe that directory at any time without touching inputs.
