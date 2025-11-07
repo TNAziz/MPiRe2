@@ -158,7 +158,11 @@ total_mass_out_pipe = 0.0
 total_mass_out_overflow = 0.0
 total_mass_out_infp = 0.0
 total_mass_out_infsz = 0.0
-total_mass_reacted = 0.0
+
+# Track different removal pathways separately
+total_mass_biodegraded = 0.0
+total_mass_volatilized = 0.0
+total_mass_reacted = 0.0  # Will be sum of all removal processes
 
 # Calculate Initial Mass in System
 mass_initial_pond = cBack * (hp[0] * Ap) * 1000.0
@@ -188,12 +192,25 @@ for t in range(len(Qfs)-1):
         # Pond too shallow (or absent) - instantaneous passthrough
         concpond = cin[t]
 
-    if Kvol>0.0:
+    # Track volatilization mass loss from pond
+    if Kvol>0.0 and hp[t] > 0:
+        # Calculate mass before volatilization
+        mass_pond_before_vol = concpond * hp[t] * Ap * 1000.0  # mg
+
+        # Apply volatilization
         if cin[t]>0.0:
             vreme = vreme+dt
         else:
             vreme = 0.0
         concpond=concpond*np.exp(-Kvol*vreme)
+
+        # Calculate mass after volatilization
+        mass_pond_after_vol = concpond * hp[t] * Ap * 1000.0  # mg
+
+        # Track the mass that volatilized
+        mass_volatilized_this_step = mass_pond_before_vol - mass_pond_after_vol
+        total_mass_volatilized += mass_volatilized_this_step
+
     if concpond <= 0.0:
         concpond = np.float64(0.0)
     cp.append(concpond)
@@ -205,14 +222,14 @@ for t in range(len(Qfs)-1):
     total_mass_out_infp += Qinfp[t] * cp[t] * dt * 1000.0
     total_mass_out_infsz += Qinfsz[t] * cS[t] * dt * 1000.0
 
-    # Accumulate reacted mass in filter
+    # Accumulate biodegraded mass in filter
     for i in range(n):
         Bio = Bio1 if i <= 1 else Bio2
         mass_lost_in_cell = Bio * cf[i] * dt * (s[t] * nf * dz * Abott) * 1000.0
-        total_mass_reacted += mass_lost_in_cell
-    
-    # Accumulate reacted mass in submerged zone
-    total_mass_reacted += 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
+        total_mass_biodegraded += mass_lost_in_cell
+
+    # Accumulate biodegraded mass in submerged zone
+    total_mass_biodegraded += 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
 
     #==============================================================================
     #         Filter calculations (Crank-Nicolson)
@@ -333,6 +350,9 @@ mass_stored_sz_soil = sKS[-1] * (ro * 1000.0) * (hsz[-1] * Abott)
 total_mass_out = total_mass_out_pipe + total_mass_out_overflow + total_mass_out_infp + total_mass_out_infsz
 final_total_mass_stored = mass_stored_pond + mass_stored_filter_water + mass_stored_filter_soil + mass_stored_sz_water + mass_stored_sz_soil
 
+# Calculate total reacted mass from all removal pathways
+total_mass_reacted = total_mass_biodegraded + total_mass_volatilized
+
 # The equation is: Initial + In = Out + Stored + Reacted
 mass_balance_error = (total_initial_mass + total_mass_in) - (total_mass_out + final_total_mass_stored + total_mass_reacted)
 
@@ -350,7 +370,10 @@ print(f"Mass Out (Pond Infiltration): {total_mass_out_infp:.2f} mg")
 print(f"Mass Out (SZ Infiltration): {total_mass_out_infsz:.2f} mg")
 print(f"Total Mass Out: {total_mass_out:.2f} mg")
 print(f"Final Mass Stored: {final_total_mass_stored:.2f} mg")
-print(f"Total Mass Reacted: {total_mass_reacted:.2f} mg")
+print("---------------------------------")
+print(f"Mass Removal (Total): {total_mass_reacted:.2f} mg")
+print(f"  - Biodegraded: {total_mass_biodegraded:.2f} mg")
+print(f"  - Volatilized: {total_mass_volatilized:.2f} mg")
 print("---------------------------------")
 print(f"Mass Balance Error: {mass_balance_error:.2f} mg")
 print(f"Relative Error: {relative_error_percent:.4f} %")

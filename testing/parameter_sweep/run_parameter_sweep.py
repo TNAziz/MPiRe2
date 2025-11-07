@@ -135,15 +135,19 @@ class ParameterSweep:
                     results['mass_out'] = float(line.split(':')[1].strip().split()[0])
                 elif 'Final Mass Stored:' in line:
                     results['mass_stored'] = float(line.split(':')[1].strip().split()[0])
-                elif 'Total Mass Reacted:' in line:
+                elif 'Mass Removal (Total):' in line:
                     results['mass_reacted'] = float(line.split(':')[1].strip().split()[0])
+                elif '- Biodegraded:' in line:
+                    results['mass_biodegraded'] = float(line.split(':')[1].strip().split()[0])
+                elif '- Volatilized:' in line:
+                    results['mass_volatilized'] = float(line.split(':')[1].strip().split()[0])
                 elif 'Mass Balance Error:' in line:
                     results['mass_balance_error'] = float(line.split(':')[1].strip().split()[0])
                 elif 'Relative Error:' in line:
                     error_str = line.split(':')[1].strip().split()[0]
                     results['relative_error'] = float(error_str)
 
-            # Calculate removal efficiency
+            # Calculate removal efficiency (% of input removed via all pathways)
             if 'mass_in' in results and 'mass_reacted' in results:
                 results['removal_efficiency'] = (results['mass_reacted'] / results['mass_in']) * 100
 
