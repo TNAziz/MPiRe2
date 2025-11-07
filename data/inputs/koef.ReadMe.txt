@@ -1,0 +1,14 @@
+	Unit	Definition
+ρ (ro)	kg/dm3	bulk soil density
+fe	NA	percent of soil prone to instantaneous sorption (0.0-1.0)
+foc1	NA	soil organic carbon content in upper layer (1st 10 cm)
+foc2	NA	soil organic content in lower layers (10+ cm)
+neff	NA	biofilter media porosity
+nsz	NA	saturated zone porosity
+Ss	NA	filter material saturation at plant stress water content
+Sfc	NA	filter material saturation at field capacity
+Sh	NA	filter material saturation at hygroscopic water content
+b	NA	relative hydraulic conductivity coefficient
+Sw	NA	filter material saturation at wilting point
+Ew	m/s	evapotranspiration at wilting point
+alfa	m	dispersivity (m)

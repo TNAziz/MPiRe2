@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated analysis artifacts
+outputs/*
+!outputs/.gitkeep
+outputs/plots/*
+!outputs/plots/.gitkeep
+
+# Temporary working files
+data/tmp/*
+!data/tmp/.gitkeep
+
+# Local workspace definitions
+mPiRE.code-workspace
+
+# Experimental code (kept locally, not tracked in version control)
+experiments/

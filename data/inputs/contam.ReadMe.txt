@@ -1,0 +1,10 @@
+	Units	Definition
+halfbio	d	biodegradation rate (d)
+Kd	(L water/kg soil)	soil water partitioning coeff (L water/kg soil)
+alfak	1/s	kinetic sorption rate (1/s)
+cBack	mg/L	background pollutant concentration in water (mg/L)
+skBack	mg/kg	background pollutant concentration in soil (mg/kg)
+H'_c	NA	non dimensional Henry's constant
+(kL/kG)_sur,p	NA	mass transfer between liquid and air through pond surface area (volatilization)
+K_Lgsur,p	NA	overall surface-desorption gass-transfer coefficient for pond
+Kvol	1/d	volatilization rate (1/d) (if pollutant doesn't volatilize, put 0 or something close to 0 eg 1e-10)

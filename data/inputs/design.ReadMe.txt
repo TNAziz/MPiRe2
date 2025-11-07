@@ -1,0 +1,16 @@
+	Value	Unit	Definition	Source
+Ap	168.6190176	m2	horizontal bottom area of the pond	BRC Design
+As	219.4369805	m2	horizontal surface area of pond	BRC Design
+Af	168.6190176	m2	horizontal area of the filter	BRC Design
+hp	0.3048	m	pond water depth	BRC Design
+h_maxWSUD	0.6096	m	max depth of water in pond	BRC Design
+h_W	0.4572	m	weir height	BRC Design
+D_sz	0.3048	m	depth of submerged zone	BRC Design
+Df	0.762	m	filter depth	BRC Design
+h_pipe	0.1524	m	pipe elevation	BRC Design
+Cs	3		side infiltration coefficient	MPiRe Original
+P	0	m	unlined perimeter	MPiRe Original
+w-weir	0.2	m	weir width	MPiRe Original
+k-weir	0.384		weir overflow coefficient	MPiRe Original
+exp-weir	1.5		weir exponent	MPiRe Original
+Ks	7.50E-08	m/s	hydraulic conductivity of surrounding material	Brown & Hunt 2011

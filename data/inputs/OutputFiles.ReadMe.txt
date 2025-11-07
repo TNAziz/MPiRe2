@@ -1,0 +1,26 @@
+OUTPUTC2.txt
+Columns:
+t 	s	time
+Qin	m3/s	inflow
+Qover	m3/s	flow over weir
+Qpf	m3/s	flow infiltrating from pond into filter	
+Qinfp	m3/s	flow infiltrating from pond into surrounding soil
+Qfs	m3/s	flow from filter into submerged zone
+Qhc	m3/s	flow from submerged zone into filter
+Qet	m3/s	flow evapotranspirating out of filter
+Qinfsz	m3/s	flow infiltrating from filter into surrounding soiil
+Qpipe	m3/s	flow out of pipe
+hp	m	initial pond depth
+s	-	starting filter moisture (0-1.0)
+hsz	m	starting submerged zone water level
+unsat	-	saturation condition of filter - "yes" is unsaturated, "no" is saturated
+
+OUTPUTC2f.txt
+Qpipe 	L/s	flow out of pipe
+
+outC.txt
+Columns:
+Cs	mg/L	concentration of contaminant
+
+outM.txt
+Cs*Qpipe*1000	mass flux of contaminant (mg/s)

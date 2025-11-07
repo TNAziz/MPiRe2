@@ -1,0 +1,5 @@
+	Value	Unit	Definition	Source
+Abot	168.6190176	m2	surface area of the biofilter bottom (m2)	BRC Design
+Df	0.762	m	filter depth	BRC Design
+n	10	NA	no. cells for calculation	MPiRe Original
+dt	30	s	time step (s)	
