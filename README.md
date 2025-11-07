@@ -4,7 +4,7 @@ Original model was developed by Anja Randelovic
 Modifications by: Leah Weaver
 Modification by: Tarek Aziz
 
-This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and related **water-quality/transport solvers** (`kvalitetCHwComm_*.py`) used to evaluate a bioretention cell. Recent additions introduce Crank–Nicolson transport variants plus scripts for numerical-stability and mass-conservation experiments.
+This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and **water-quality/transport solver** (`transport.py`) used to evaluate a bioretention cell. The transport solver uses the Crank-Nicolson implicit scheme with critical stability fixes for accurate mass balance.
 
 ## Repository Layout
 
@@ -13,15 +13,20 @@ data/
   inputs/        # Required inflow, geometry, and parameter TXT files (+ their ReadMe notes)
   tmp/           # Scratch space that scripts use for backups (ignored by git)
 outputs/         # Generated hydraulic/transport time series and plots (ignored by git)
-project_paths.py # Central helper for locating inputs/outputs from any script
-*.py             # Hydraulic model, transport solvers, and analysis utilities
+testing/         # Test cases, diagnostic tools, and validation scripts
+
+# Main models (production code)
+BioretentionFieldCell2_LW.py  # Hydraulic model
+transport.py                   # Transport model (Crank-Nicolson with stability fix)
+project_paths.py               # Central helper for locating inputs/outputs
+smooth_hydrograph.py           # Hydrograph smoothing utility
 ```
 
 All scripts resolve file locations via `project_paths.py`, so they can be run from any working directory without manual path edits.
 
 ## ⚡ Important: Stability Fix (November 2025)
 
-A **critical numerical stability issue** was discovered and fixed in the Crank-Nicolson transport model (`kvalitetCHwComm_LW_CrankNicolson.py`).
+A **critical numerical stability issue** was discovered and fixed in the Crank-Nicolson transport model (now renamed to `transport.py`).
 
 **Problem:** Pond concentration equation became unstable when pond depth was very shallow (e.g., during storm start/end), causing:
 - Mass balance errors of 18-21%
@@ -34,34 +39,36 @@ A **critical numerical stability issue** was discovered and fixed in the Crank-N
 
 📖 **See:** `STABILITY_FIX_USER_GUIDE.md` for full details
 🔍 **Quick Check:** `QUICK_REFERENCE_STABILITY_FIX.md`
-🧪 **Test:** Run `python test_fixed_model_with_tracer.py` to verify
+🧪 **Test:** Run `python testing/test_fixed_model_with_tracer.py` to verify
 
 **Impact:** All simulations will be more accurate, especially for small storms and shallow ponding scenarios. No input file changes needed.
 
 ## Core Workflow
 
 1. **Hydraulics** – run `BioretentionFieldCell2_LW.py` to simulate pond, filter, and submerged-zone flows. Results are written to `outputs/OUTPUTC2.txt` (full time series) and `outputs/OUTPUTC2f.txt` (pipe discharge helper).
-2. **Water quality / transport** – choose one of the `kvalitetCHwComm_*.py` solvers:
-   - `kvalitetCHwComm_LW.py`: original explicit formulation with reactions and sorption.
-   - `kvalitetCHwComm_LW_CrankNicolson.py`: implicit Crank–Nicolson variant with full chemistry.
-   - `*_Tracer*` variants: conservative tracer scenarios (no sorption/reaction) used to stress-test stability and mass balance.
-3. Inspect the resulting concentration (`outputs/outC*.txt`) and mass flux (`outputs/outM*.txt`) files or generate comparison plots with `plot_comparison.py` / `plot_hydrograph.py`.
+2. **Water quality / transport** – run `transport.py` (Crank-Nicolson implicit solver with stability fixes and full chemistry)
+3. Inspect the resulting concentration (`outputs/outC*.txt`) and mass flux (`outputs/outM*.txt`) files.
 
-## Scenario & Analysis Utilities
+**Optional:**
+- Test with conservative tracers: See `testing/` directory for tracer test variants
+- Generate diagnostic plots: See `testing/plot_*.py` scripts
+- Run validation tests: See `testing/test_*.py` scripts
 
-| Script | Purpose |
-| --- | --- |
-| `run_sensitivity_analysis.py` | Sweeps time-step multipliers for the Crank–Nicolson tracer model, recomputes mass-balance error, and plots error vs. `dt`. |
-| `run_sensitivity_analysis_comprehensive.py` | For each `dt`, reruns hydraulics plus both transport schemes, compares their mass-balance errors, and produces side-by-side plots. |
-| `run_stability_constrained_analysis.py` | Adjusts spatial resolution (`n`) and automatically selects a stable `dt` (Courant & diffusion-limited), then compares explicit vs. implicit performance. |
-| `analyze_stability_criteria.py` | Prints Courant/Péclet/diffusion numbers for a range of time steps and saves a four-panel diagnostic plot. |
-| `plot_comparison.py`, `plot_hydrograph.py` | Quick Matplotlib helpers for concentration comparisons and raw vs. smoothed inflow hydrographs. |
+## Testing and Validation
 
-All analysis scripts:
+The `testing/` directory contains comprehensive test suites, diagnostic tools, and validation scripts:
 
-- Expect baseline inputs in `data/inputs/`.
-- Generate temporary backups in `data/tmp/`.
-- Write plots under `outputs/plots/` (ignored by git, but folders are kept via `.gitkeep`).
+- **Conservative tracer tests**: Validate mass balance with non-reactive tracers
+- **Diagnostic tools**: Analyze error sources, stability criteria, and mass balance
+- **Comparison scripts**: Compare different model versions and numerical schemes
+- **Test runners**: Automated validation of stability fixes
+
+See `testing/README.md` for complete documentation of all testing tools.
+
+Key testing scripts:
+- `testing/test_fixed_model_with_tracer.py` - Validate the stability fix
+- `testing/diagnose_remaining_error.py` - Analyze sources of remaining error
+- `testing/compare_rk2_vs_euler.py` - Compare numerical schemes
 
 ## Input Data
 
@@ -101,12 +108,12 @@ Execution order examples:
 # 1. Hydraulics
 python BioretentionFieldCell2_LW.py
 
-# 2. Original transport solver
-python kvalitetCHwComm_LW.py
+# 2. Transport solver (with stability fix)
+python transport.py
 
-# 3. Optional tracer stability analysis
-python run_sensitivity_analysis.py
-python analyze_stability_criteria.py
+# 3. Optional validation tests
+python testing/test_fixed_model_with_tracer.py
+python testing/diagnose_remaining_error.py
 ```
 
 Each script writes status messages describing which files are read/written. Because outputs land in `outputs/`, you can wipe that directory at any time without touching inputs.
