@@ -164,13 +164,15 @@ total_mass_biodegraded = 0.0
 total_mass_volatilized = 0.0
 total_mass_reacted = 0.0  # Will be sum of all removal processes
 
-# Calculate Initial Mass in System
+# Calculate Initial Mass in System (two-site sorption)
+# Note: Equilibrium sorbed mass (fe×Kd×C) is implicitly in water via retardation
+# Only kinetic sorbed mass (S_k) is counted separately on soil
 mass_initial_pond = cBack * (hp[0] * Ap) * 1000.0
 s_initial = s[0]
 mass_initial_filter_water = cBack * (s_initial * nf * Df * Abott) * 1000.0
-mass_initial_filter_soil = skBack * (ro * 1000.0) * (Df * Abott)
+mass_initial_filter_soil = skBack * (ro * 1000.0) * (Df * Abott)  # Only kinetic fraction
 mass_initial_sz_water = cBack * (nsz * hsz[0] * Abott) * 1000.0
-mass_initial_sz_soil = skBack * (ro * 1000.0) * (hsz[0] * Abott)
+mass_initial_sz_soil = skBack * (ro * 1000.0) * (hsz[0] * Abott)  # Only kinetic fraction
 total_initial_mass = mass_initial_pond + mass_initial_filter_water + mass_initial_filter_soil + mass_initial_sz_water + mass_initial_sz_soil
 
 for t in range(len(Qfs)-1):
@@ -248,12 +250,13 @@ for t in range(len(Qfs)-1):
         
         (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
 
-        # Use R=1 for kinetic sorption model (sorption is handled explicitly via Aprim)
-        # Retardation factor is only valid for instantaneous equilibrium sorption
-        R_transport = 1.0
+        # Two-site sorption model (van Genuchten & Wagenet, 1989):
+        # - Equilibrium fraction (fe): Instantaneous sorption via retardation R
+        # - Kinetic fraction (1-fe): Rate-limited sorption via explicit dynamics
+        # Transport is retarded by equilibrium fraction: use Vz/R and Dz/R
 
-        alpha_cn = Dz * dt / (2 * dz**2)
-        beta_cn = Vz * dt / (4 * dz)
+        alpha_cn = (Dz / R) * dt / (2 * dz**2)  # Retarded dispersion
+        beta_cn = (Vz / R) * dt / (4 * dz)      # Retarded advection
 
         a[i] = -alpha_cn - beta_cn
         b[i] = 1 + 2 * alpha_cn
@@ -266,20 +269,22 @@ for t in range(len(Qfs)-1):
                (1 - 2 * alpha_cn) * cf[i] + \
                (alpha_cn - beta_cn) * c_prev_i_plus_1
         
-        # Handle reactions and sorption explicitly on RHS
-        # Equilibrium sorbed concentration: use fe (fraction available for sorption)
-        # This must be consistent with retardation: R = 1 + ro*fe*Kd/nf
-        sek_i = fe * Kd * cf[i]
-        Aprim_i = alfak * ro * (sek_i - skp[i])
-        sk[i] = skp[i] + dt * Aprim_i / ro
+        # Two-site sorption: Kinetic fraction (1-fe) with rate-limited dynamics
+        # Equilibrium target for kinetic sites
+        S_k_eq = (1 - fe) * Kd * cf[i]
 
-        # Sorption: Use explicit kinetic model (no retardation, mass conserving)
-        A_i = 1 / (s[t] * nf) * Aprim_i
-        d[i] -= A_i * dt
+        # First-order mass transfer: dS_k/dt = alfak × ρ_b × (S_k,eq - S_k) / ρ_b
+        Aprim_i = alfak * ro * (S_k_eq - skp[i])  # mg/m³/s
+        sk[i] = skp[i] + dt * Aprim_i / ro        # mg/kg (update kinetic sorbed conc)
+
+        # Remove kinetic sorption mass from dissolved phase
+        # In retarded frame: source term divided by R
+        A_i = Aprim_i / (s[t] * nf)  # mg/L/s
+        d[i] -= (A_i / R) * dt
 
         # Biodegradation: Only dissolved phase biodegrades
-        # With kinetic sorption, no retardation factor needed (R=1)
-        d[i] -= Bio * cf[i] * dt
+        # In retarded frame: reaction term divided by R
+        d[i] -= (Bio * cf[i] / R) * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -297,19 +302,26 @@ for t in range(len(Qfs)-1):
     skp = sk
 
     #==============================================================================
-    #         Saturated zone calculation
+    #         Saturated zone calculation (two-site sorption)
     #==============================================================================
-    AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe*Kd*Abott))
+    # Two-site model:
+    # - Equilibrium fraction (fe2): Instantaneous, appears as ro*fe2*Kd2 terms
+    # - Kinetic fraction (1-fe2): Rate-limited, appears in CC kinetic term
+
+    AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe2*Kd2*Abott))  # Equilibrium sorption
     BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*Abott*dt)
-    # Fix: use fe2 (not 1-fe2) for equilibrium - must match retardation formula
-    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*(fe2*Kd2*cS[t]-sKS[t])*dt)
+
+    # Kinetic fraction: target is (1-fe2)×Kd2×C
+    S_k_eq_sz = (1 - fe2) * Kd2 * cS[t]
+    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*(S_k_eq_sz - sKS[t])*dt)
+
     DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*Abott*dt)
 
     next_cS = np.float64((AA+BB-CC)/DD) if DD > 0 else 0.0
     cS.append(max(next_cS, 0.0))
 
-    # Fix: use fe2 (not 1-fe2) for equilibrium sorption
-    next_sKS = np.float64(sKS[t]+dt*alfak*(fe2*Kd2*cS[t]-sKS[t]))
+    # Update kinetic sorbed concentration: dS_k/dt = alfak × ((1-fe2)×Kd2×C - S_k)
+    next_sKS = np.float64(sKS[t] + dt * alfak * (S_k_eq_sz - sKS[t]))
     sKS.append(max(next_sKS, 0.0))
 
 #==============================================================================
@@ -352,11 +364,18 @@ mass_stored_pond = cp[-1] * final_pond_volume_m3 * 1000.0
 final_filter_water_volume_m3 = s[-1] * nf * dz * Abott
 mass_stored_filter_water = np.sum(cf) * final_filter_water_volume_m3 * 1000.0
 
+# Two-site sorption mass balance:
+# - Equilibrium fraction (fe): Implicitly in water via retardation, NOT counted separately
+# - Kinetic fraction (1-fe): Explicitly tracked as sorbed mass on soil
+
+# Filter soil storage: Only kinetic sorbed mass
+# (Equilibrium sorbed mass is implicitly in water concentration via retardation)
 mass_stored_filter_soil = np.sum(skp) * (ro * 1000.0) * (dz * Abott)
 
 final_sz_volume_m3 = nsz * hsz[-1] * Abott
 mass_stored_sz_water = cS[-1] * final_sz_volume_m3 * 1000.0
 
+# Submerged zone soil storage: Only kinetic sorbed mass
 mass_stored_sz_soil = sKS[-1] * (ro * 1000.0) * (hsz[-1] * Abott)
 
 total_mass_out = total_mass_out_pipe + total_mass_out_overflow + total_mass_out_infp + total_mass_out_infsz
