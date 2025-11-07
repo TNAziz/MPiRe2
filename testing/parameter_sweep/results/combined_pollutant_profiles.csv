@@ -1,0 +1,7 @@
+HalfBio,Kd1,Kvol,mass_balance_error,mass_biodegraded,mass_in,mass_out,mass_reacted,mass_stored,mass_volatilized,profile_name,relative_error,removal_efficiency,runtime,total_removal
+0.0,0.0,0.0,25.39,0.0,1613.32,1534.28,0.0,56.23,0.0,Conservative Tracer,1.5713,0.0,0.31726527214050293,3.485359383135398
+100.0,0.1,0.0,25.03,0.31,1613.32,1532.87,0.31,57.68,0.0,Dissolved Nutrients,1.5491,0.01921503483499864,0.3121929168701172,3.5944511938115196
+10.0,2.0,1e-10,nan,nan,1613.32,nan,nan,nan,0.06,Typical Organic (PAH),nan,nan,0.3161764144897461,nan
+100.0,8.0,1e-11,-362.33,0.45,1613.32,1758.23,0.45,219.54,0.01,Persistent Organic (PCB),-22.423,0.027892792502417378,0.30677103996276855,13.635856494681772
+5.0,0.5,1e-07,nan,nan,1613.32,nan,nan,nan,60.69,Volatile Organic (BTEX),nan,nan,0.3295309543609619,nan
+1.0,3.0,1e-09,nan,nan,1613.32,nan,nan,nan,0.63,Highly Reactive,nan,nan,0.37270450592041016,nan

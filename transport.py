@@ -247,8 +247,11 @@ for t in range(len(Qfs)-1):
             Kd, Bio, fe, alfak = Kd1, Bio1, fe1, alfak1
         
         (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
-        
-        # Retardation is handled on the RHS with reactions
+
+        # Use R=1 for kinetic sorption model (sorption is handled explicitly via Aprim)
+        # Retardation factor is only valid for instantaneous equilibrium sorption
+        R_transport = 1.0
+
         alpha_cn = Dz * dt / (2 * dz**2)
         beta_cn = Vz * dt / (4 * dz)
 
@@ -264,12 +267,19 @@ for t in range(len(Qfs)-1):
                (alpha_cn - beta_cn) * c_prev_i_plus_1
         
         # Handle reactions and sorption explicitly on RHS
-        sek_i = (1 - fe) * Kd * cf[i]
+        # Equilibrium sorbed concentration: use fe (fraction available for sorption)
+        # This must be consistent with retardation: R = 1 + ro*fe*Kd/nf
+        sek_i = fe * Kd * cf[i]
         Aprim_i = alfak * ro * (sek_i - skp[i])
         sk[i] = skp[i] + dt * Aprim_i / ro
-        
-        A_i = 1 / (s[t] * nf) * Aprim_i # R is removed from here
-        d[i] -= (A_i / R + Bio * cf[i]) * dt * (1/R) # Apply retardation to reactions
+
+        # Sorption: Use explicit kinetic model (no retardation, mass conserving)
+        A_i = 1 / (s[t] * nf) * Aprim_i
+        d[i] -= A_i * dt
+
+        # Biodegradation: Only dissolved phase biodegrades
+        # With kinetic sorption, no retardation factor needed (R=1)
+        d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -291,13 +301,15 @@ for t in range(len(Qfs)-1):
     #==============================================================================
     AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe*Kd*Abott))
     BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*Abott*dt)
-    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*((1-fe2)*Kd2*cS[t]-sKS[t])*dt)
+    # Fix: use fe2 (not 1-fe2) for equilibrium - must match retardation formula
+    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*(fe2*Kd2*cS[t]-sKS[t])*dt)
     DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*Abott*dt)
-    
+
     next_cS = np.float64((AA+BB-CC)/DD) if DD > 0 else 0.0
     cS.append(max(next_cS, 0.0))
-    
-    next_sKS = np.float64(sKS[t]+dt*alfak*((1-fe2)*Kd2*cS[t]-sKS[t]))
+
+    # Fix: use fe2 (not 1-fe2) for equilibrium sorption
+    next_sKS = np.float64(sKS[t]+dt*alfak*(fe2*Kd2*cS[t]-sKS[t]))
     sKS.append(max(next_sKS, 0.0))
 
 #==============================================================================
