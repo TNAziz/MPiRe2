@@ -173,11 +173,21 @@ for t in range(len(Qfs)-1):
     #==============================================================================
     #         Pond concentration calculation
     #==============================================================================
-    if hp[t] > 0:
+    # STABILITY FIX: Check if pond is deep enough for explicit scheme
+    # When pond is too shallow, Courant number exceeds 1 causing instability
+    V_pond = hp[t] * Ap
+    Q_out = Qpf[t] + Qover[t]
+
+    # Minimum pond volume for stable explicit scheme (Courant < 0.5)
+    min_volume = 2.0 * Q_out * dt  # Ensures Courant = dt*Q/V = 0.5
+
+    if hp[t] > 0 and V_pond > min_volume:
+        # Pond large enough - use mixing tank equation
         concpond = np.float64((Qin[t]*cin[t]/(hp[t]*Ap)-(Qpf[t]+Qover[t])*cp[t]/(hp[t]*Ap)-cp[t]/hp[t]*(hp[t+1]-hp[t])/dt)*dt+cp[t])
     else:
-        concpond = 0.0
-    
+        # Pond too shallow (or absent) - instantaneous passthrough
+        concpond = cin[t]
+
     if Kvol>0.0:
         if cin[t]>0.0:
             vreme = vreme+dt
