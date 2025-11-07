@@ -278,7 +278,8 @@ for t in range(len(Qfs)-1):
         sk[i] = skp[i] + dt * Aprim_i / ro        # mg/kg (update kinetic sorbed conc)
 
         # Remove kinetic sorption mass from dissolved phase
-        # In retarded frame: source term divided by R
+        # Kinetic term divided by R to account for retarded reference frame
+        # In retarded frame: C represents effective mass including equilibrium sites
         A_i = Aprim_i / (s[t] * nf)  # mg/L/s
         d[i] -= (A_i / R) * dt
 

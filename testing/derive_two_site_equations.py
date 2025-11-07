@@ -1,0 +1,130 @@
+"""
+Rigorous derivation of two-site sorption equations for Crank-Nicolson.
+"""
+
+print("="*70)
+print("RIGOROUS TWO-SITE SORPTION DERIVATION")
+print("="*70)
+print()
+
+print("Full governing equation:")
+print("  θ∂C/∂t + ρb∂Se/∂t + ρb∂Sk/∂t = ∂/∂z(Dz∂C/∂z) - ∂/∂z(VzC) - R_rxn")
+print()
+
+print("Where:")
+print("  C = dissolved concentration (mg/L)")
+print("  Se = equilibrium sorbed concentration (mg/kg)")
+print("  Sk = kinetic sorbed concentration (mg/kg)")
+print("  θ = water-filled porosity (m³ water / m³ total)")
+print("  ρb = bulk density (kg soil / m³ total)")
+print("  R_rxn = reaction rate (e.g., biodegradation)")
+print()
+
+print("-"*70)
+print("EQUILIBRIUM FRACTION:")
+print("-"*70)
+print("  Se = fe × Kd × C  (instantaneous)")
+print("  ∂Se/∂t = fe × Kd × ∂C/∂t")
+print()
+
+print("Substituting into governing equation:")
+print("  θ∂C/∂t + ρb×fe×Kd×∂C/∂t + ρb∂Sk/∂t = ...")
+print()
+
+print("Factor out ∂C/∂t:")
+print("  (θ + ρb×fe×Kd)∂C/∂t + ρb∂Sk/∂t = ...")
+print()
+
+print("Define retardation factor:")
+print("  R = (θ + ρb×fe×Kd) / θ")
+print("  So: θR = θ + ρb×fe×Kd")
+print()
+
+print("Therefore:")
+print("  θR×∂C/∂t + ρb×∂Sk/∂t = ∂/∂z(Dz∂C/∂z) - ∂/∂z(VzC) - R_rxn")
+print()
+
+print("-"*70)
+print("KINETIC FRACTION:")
+print("-"*70)
+print("  ∂Sk/∂t = alfak × (Sk_eq - Sk)")
+print("  where Sk_eq = (1-fe) × Kd × C")
+print()
+
+print("-"*70)
+print("FINAL EQUATION:")
+print("-"*70)
+print("  θR×∂C/∂t = ∂/∂z(Dz∂C/∂z) - ∂/∂z(VzC) - R_rxn - ρb×alfak×(Sk_eq - Sk)")
+print()
+
+print("Divide by θR:")
+print("  ∂C/∂t = (1/(θR))×[∂/∂z(Dz∂C/∂z) - ∂/∂z(VzC)]")
+print("          - (1/(θR))×R_rxn")
+print("          - (ρb/(θR))×alfak×(Sk_eq - Sk)")
+print()
+
+print("Equivalently (using Dz/R and Vz/R in transport):")
+print("  ∂C/∂t = ∂/∂z((Dz/R)∂C/∂z) - ∂/∂z((Vz/R)C)")
+print("          - R_rxn / R")
+print("          - (ρb/(θR))×alfak×(Sk_eq - Sk)")
+print()
+
+print("="*70)
+print("FOR CRANK-NICOLSON DISCRETIZATION:")
+print("="*70)
+print()
+
+print("The RHS source/sink term for kinetic sorption is:")
+print("  Source = -(ρb/(θR))×alfak×(Sk_eq - Sk)")
+print()
+
+print("In code notation:")
+print("  Aprim = alfak × ρb × (Sk_eq - Sk)    [mg/m³/s]")
+print("  A = Aprim / θ                         [mg/L/s]")
+print("  Source = -A / R                       [mg/L/s]")
+print()
+
+print("So the term SHOULD be divided by R!")
+print()
+
+print("="*70)
+print("MASS CONSERVATION CHECK:")
+print("="*70)
+print()
+print("The confusion arises because we're tracking two different masses:")
+print()
+print("1. KINETIC SORBED MASS on soil:")
+print("   M_soil = Sk × ρb × Volume")
+print("   dM_soil/dt = (dSk/dt) × ρb × Volume")
+print("              = alfak × (Sk_eq - Sk) × ρb × Volume")
+print()
+
+print("2. DISSOLVED MASS in water (in retarded frame):")
+print("   M_water = C × θ × Volume")
+print("   But in retarded frame, 'effective' water also includes equilibrium sites:")
+print("   M_eff = C × θR × Volume")
+print()
+
+print("   dM_eff/dt = (∂C/∂t) × θR × Volume")
+print()
+
+print("When mass transfers from water to kinetic sites:")
+print("   Loss from effective water = (ρb/(θR)) × alfak × (Sk_eq-Sk) × θR × Volume")
+print("                              = ρb × alfak × (Sk_eq-Sk) × Volume")
+print("   Gain by kinetic sites = alfak × (Sk_eq-Sk) × ρb × Volume")
+print()
+
+print("✓ MASS IS CONSERVED!")
+print()
+
+print("="*70)
+print("CONCLUSION:")
+print("="*70)
+print("The kinetic sorption term MUST be divided by R to:")
+print("1. Properly account for retarded reference frame")
+print("2. Ensure mass conservation in that frame")
+print()
+print("If errors persist at high Kd, the issue is likely:")
+print("- Numerical accuracy with very small Courant numbers")
+print("- Inconsistency in submerged zone formulation")
+print("- Accumulation of round-off errors over many timesteps")
