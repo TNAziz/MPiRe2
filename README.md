@@ -1,6 +1,10 @@
 # Bioretention Cell Hydraulic & Water-Quality Modeling
 
-This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and related **water-quality/transport solvers** (`kvalitetCHwComm_*.py`) used to evaluate a bioretention cell. The `_LW` suffix reflects the initials of the original authors; it does **not** denote a Lax–Wendroff scheme. Recent additions introduce Crank–Nicolson transport variants plus scripts for numerical-stability and mass-conservation experiments.
+Original model was developed by Anja Randelovic
+Modifications by: Leah Weaver
+Modification by: Tarek Aziz
+
+This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and related **water-quality/transport solvers** (`kvalitetCHwComm_*.py`) used to evaluate a bioretention cell. Recent additions introduce Crank–Nicolson transport variants plus scripts for numerical-stability and mass-conservation experiments.
 
 ## Repository Layout
 
