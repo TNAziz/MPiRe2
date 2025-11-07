@@ -118,7 +118,7 @@ def main():
         backup_path = backup_and_modify_contam()
 
         # Step 2: Run hydraulic model
-        if not run_model('BioretentionFieldCell2_LW.py',
+        if not run_model('hydraulics.py',
                         "STEP 2: Running Hydraulic Model"):
             print("\nERROR: Hydraulic model failed")
             return False

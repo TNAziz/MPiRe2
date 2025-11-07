@@ -7,7 +7,7 @@ This script runs a complete conservative tracer test to validate
 the Crank-Nicolson transport model's numerical accuracy.
 
 Steps:
-1. Run hydraulic model (BioretentionFieldCell2_LW.py)
+1. Run hydraulic model (hydraulics.py)
 2. Run conservative tracer transport (kvalitetCHwComm_LW_CrankNicolson_Tracer.py)
 3. Analyze and visualize results
 4. Generate mass balance report
@@ -175,7 +175,7 @@ def main():
     print("#"*70)
 
     # Step 1: Run hydraulic model
-    if not run_script('BioretentionFieldCell2_LW.py',
+    if not run_script('hydraulics.py',
                       "STEP 1: Running Hydraulic Model"):
         print("\nERROR: Hydraulic model failed. Aborting test.")
         return False

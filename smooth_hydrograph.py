@@ -42,6 +42,6 @@ def smooth_hydrograph(
 
 
 if __name__ == "__main__":
-    source = input_path("C2D12012.txt")
-    target = input_path("C2D12012_smoothed.txt")
+    source = input_path("hydrograph.txt")
+    target = input_path("hydrograph_smoothed.txt")
     smooth_hydrograph(str(source), str(target))

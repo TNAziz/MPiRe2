@@ -26,12 +26,12 @@ def read_time_step() -> float:
 
 def read_inflow() -> np.ndarray:
     """Load the raw inflow hydrograph (m³/s)."""
-    return np.loadtxt(input_path('C2D12012.txt'))
+    return np.loadtxt(input_path('hydrograph.txt'))
 
 
 def load_smoothed_inflow(flow: np.ndarray) -> np.ndarray:
     """Load a pre-smoothed hydrograph or create one on the fly."""
-    smoothed_path = input_path('C2D12012_smoothed.txt')
+    smoothed_path = input_path('hydrograph_smoothed.txt')
     if smoothed_path.exists():
         smoothed = np.loadtxt(smoothed_path)
         if len(smoothed) == len(flow):

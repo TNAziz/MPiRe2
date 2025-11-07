@@ -32,7 +32,7 @@ parameters = []
 design = []
 koef = []
 
-with input_path('C2D12012_resampled.txt').open('r') as thefileR:  # in terms of m3/s
+with input_path('hydrograph_resampled.txt').open('r') as thefileR:  # in terms of m3/s
     for line in thefileR:
         flow.append(float(line))
 

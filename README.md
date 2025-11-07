@@ -4,22 +4,22 @@ Original model was developed by Anja Randelovic
 Modifications by: Leah Weaver
 Modification by: Tarek Aziz
 
-This repository contains the original mPiRE-era **hydraulic model** (`BioretentionFieldCell2_LW.py`) and **water-quality/transport solver** (`transport.py`) used to evaluate a bioretention cell. The transport solver uses the Crank-Nicolson implicit scheme with critical stability fixes for accurate mass balance.
+This repository contains a **hydraulic model** (`hydraulics.py`) and **water-quality/transport solver** (`transport.py`) for evaluating bioretention cell performance. The transport solver uses the Crank-Nicolson implicit scheme with critical stability fixes for accurate mass balance.
 
 ## Repository Layout
 
 ```
 data/
-  inputs/        # Required inflow, geometry, and parameter TXT files (+ their ReadMe notes)
+  inputs/        # Required inflow, geometry, and parameter TXT files
   tmp/           # Scratch space that scripts use for backups (ignored by git)
 outputs/         # Generated hydraulic/transport time series and plots (ignored by git)
 testing/         # Test cases, diagnostic tools, and validation scripts
 
 # Main models (production code)
-BioretentionFieldCell2_LW.py  # Hydraulic model
-transport.py                   # Transport model (Crank-Nicolson with stability fix)
-project_paths.py               # Central helper for locating inputs/outputs
-smooth_hydrograph.py           # Hydrograph smoothing utility
+hydraulics.py         # Hydraulic model (pond, filter, submerged zone)
+transport.py          # Transport model (Crank-Nicolson with stability fix)
+project_paths.py      # Central helper for locating inputs/outputs
+smooth_hydrograph.py  # Hydrograph smoothing utility
 ```
 
 All scripts resolve file locations via `project_paths.py`, so they can be run from any working directory without manual path edits.
@@ -45,9 +45,15 @@ A **critical numerical stability issue** was discovered and fixed in the Crank-N
 
 ## Core Workflow
 
-1. **Hydraulics** – run `BioretentionFieldCell2_LW.py` to simulate pond, filter, and submerged-zone flows. Results are written to `outputs/OUTPUTC2.txt` (full time series) and `outputs/OUTPUTC2f.txt` (pipe discharge helper).
-2. **Water quality / transport** – run `transport.py` (Crank-Nicolson implicit solver with stability fixes and full chemistry)
-3. Inspect the resulting concentration (`outputs/outC*.txt`) and mass flux (`outputs/outM*.txt`) files.
+1. **Hydraulics** – Run `hydraulics.py` to simulate pond, filter, and submerged-zone flows
+   - Input: `data/inputs/hydrograph_resampled.txt` (inflow time series)
+   - Output: `outputs/OUTPUTC2.txt` (complete hydraulic results)
+
+2. **Transport** – Run `transport.py` to simulate contaminant fate and transport
+   - Input: Hydraulic results from step 1 + contaminant properties
+   - Output: `outputs/outC*.txt` (concentration) and `outputs/outM*.txt` (mass flux)
+
+3. **Analyze** – Inspect the resulting concentration and mass flux time series
 
 **Optional:**
 - Test with conservative tracers: See `testing/` directory for tracer test variants
@@ -76,14 +82,14 @@ Place the following files in `data/inputs/` (already included here, along with t
 
 | File | Description |
 | --- | --- |
-| `geom.txt` | Geometry: media area, depth, vertical discretization (`n`), base `dt`. |
-| `design.txt` | Design parameters (pond area, initial depth, etc.). |
-| `koef.txt`, `koeficijenti.txt` | Hydraulic and transport coefficients. |
-| `contam.txt` | Contaminant properties (half-life, sorption coefficients, etc.). |
-| `C2D12012.txt` | Inflow hydrograph (m³/s). |
-| `Cin.txt`, `Cin_pulse.txt` | Influent concentration time series (standard and pulse scenarios). |
-| `PET.txt` | Potential evapotranspiration series. |
-| `*.ReadMe.txt` | Original documentation for each data set (kept alongside the files). |
+| `hydrograph.txt` | Inflow hydrograph time series (m³/s) |
+| `hydrograph_resampled.txt` | Resampled version used by `hydraulics.py` |
+| `geom.txt` | Geometry: media area, depth, vertical discretization (`n`), base `dt` |
+| `design.txt` | Design parameters (pond area, initial depth, etc.) |
+| `koef.txt`, `koeficijenti.txt` | Hydraulic and transport coefficients |
+| `contam.txt` | Contaminant properties (half-life, sorption coefficients, etc.) |
+| `Cin.txt`, `Cin_pulse.txt` | Influent concentration time series (standard and pulse scenarios) |
+| `PET.txt` | Potential evapotranspiration series |
 
 If you modify any of these inputs, re-run the hydraulic model before executing transport or analysis scripts so downstream calculations stay consistent.
 
@@ -93,27 +99,26 @@ If you modify any of these inputs, re-run the hydraulic model before executing t
 - `numpy` and `matplotlib` (see `requirements.txt` for suggested minimum versions).
 - No third-party packages beyond the standard scientific stack are required.
 
-### Hydrograph smoothing & plotting
-
-Run the following to regenerate the smoothed inflow used for plotting and to produce an “Original vs. Smoothed” hydrograph like the reference figure:
+### Basic Execution
 
 ```bash
-python smooth_hydrograph.py   # optional; plot_hydrograph.py will smooth on the fly if needed
-python plot_hydrograph.py     # writes outputs/plots/hydrograph_comparison.png (hours on x-axis, L/s on y-axis)
-```
+# 1. Run hydraulic simulation
+python hydraulics.py
 
-Execution order examples:
-
-```bash
-# 1. Hydraulics
-python BioretentionFieldCell2_LW.py
-
-# 2. Transport solver (with stability fix)
+# 2. Run transport simulation
 python transport.py
 
-# 3. Optional validation tests
+# 3. Optional: run validation tests
 python testing/test_fixed_model_with_tracer.py
-python testing/diagnose_remaining_error.py
+```
+
+### Optional: Hydrograph Processing
+
+```bash
+# Generate smoothed version of input hydrograph
+python smooth_hydrograph.py
+
+# This creates hydrograph_smoothed.txt from hydrograph.txt
 ```
 
 Each script writes status messages describing which files are read/written. Because outputs land in `outputs/`, you can wipe that directory at any time without touching inputs.

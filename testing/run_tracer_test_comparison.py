@@ -204,7 +204,7 @@ def main():
     print("#"*70)
 
     # Step 1: Run hydraulic model
-    if not run_script('BioretentionFieldCell2_LW.py',
+    if not run_script('hydraulics.py',
                       "STEP 1: Running Hydraulic Model"):
         print("\nERROR: Hydraulic model failed. Aborting.")
         return False

@@ -195,12 +195,12 @@ def run_stability_constrained_analysis():
     pulse_cin_file = input_path('Cin_pulse.txt')
     cin_backup_file = tmp_path('Cin_backup.txt')
 
-    flow_file = input_path('C2D12012.txt')
+    flow_file = input_path('hydrograph.txt')
     pet_file = input_path('PET.txt')
     flow_backup_file = tmp_path('flow_backup.txt')
     pet_backup_file = tmp_path('pet_backup.txt')
 
-    hydraulic_model = 'BioretentionFieldCell2_LW.py'
+    hydraulic_model = 'hydraulics.py'
     cn_model = 'kvalitetCHwComm_LW_CrankNicolson_Tracer_Fixed.py'
     explicit_model = 'kvalitetCHwComm_LW_Tracer_Fixed.py'
 

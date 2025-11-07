@@ -33,7 +33,7 @@ time_regular = np.arange(t_start, t_end + dt, dt)
 flow_regular = np.interp(time_regular, time_original, flow_m3s)
 
 # Save the resampled data
-output_file = input_path("C2D12012_resampled.txt")
+output_file = input_path("hydrograph_resampled.txt")
 np.savetxt(output_file, flow_regular, fmt="%.6f")
 
 print("=" * 60)

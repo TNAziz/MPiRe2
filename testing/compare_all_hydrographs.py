@@ -7,9 +7,9 @@ from pathlib import Path
 from project_paths import input_path, plot_path, BASE_DIR
 
 # Load all hydrograph versions
-original = np.loadtxt(input_path("C2D12012.txt"))
-smoothed = np.loadtxt(input_path("C2D12012_smoothed.txt"))
-resampled = np.loadtxt(input_path("C2D12012_resampled.txt"))
+original = np.loadtxt(input_path("hydrograph.txt"))
+smoothed = np.loadtxt(input_path("hydrograph_smoothed.txt"))
+resampled = np.loadtxt(input_path("hydrograph_resampled.txt"))
 
 # Load the new input data for comparison
 new_data = np.loadtxt(BASE_DIR / "hydrograph.txt", skiprows=1)
@@ -81,7 +81,7 @@ print("\n" + "=" * 70)
 print("HYDROGRAPH COMPARISON STATISTICS")
 print("=" * 70)
 
-print("\n1. ORIGINAL (C2D12012.txt):")
+print("\n1. ORIGINAL (hydrograph.txt):")
 print(f"   Length: {len(original)} points")
 print(f"   Duration: {time_original[-1]/3600:.2f} hours")
 print(f"   Flow range: {original.min():.6f} to {original.max():.6f} m³/s")
@@ -89,7 +89,7 @@ print(f"   Max gradient: {grad_original.max():.6f} m³/s/step")
 print(f"   Mean flow: {original.mean():.6f} m³/s")
 print(f"   Total volume: {original.sum() * dt / 1000:.3f} m³")
 
-print("\n2. SMOOTHED (C2D12012_smoothed.txt):")
+print("\n2. SMOOTHED (hydrograph_smoothed.txt):")
 print(f"   Length: {len(smoothed)} points")
 print(f"   Duration: {time_smoothed[-1]/3600:.2f} hours")
 print(f"   Flow range: {smoothed.min():.6f} to {smoothed.max():.6f} m³/s")
@@ -97,7 +97,7 @@ print(f"   Max gradient: {grad_smoothed.max():.6f} m³/s/step")
 print(f"   Mean flow: {smoothed.mean():.6f} m³/s")
 print(f"   Total volume: {smoothed.sum() * dt / 1000:.3f} m³")
 
-print("\n3. RESAMPLED (C2D12012_resampled.txt):")
+print("\n3. RESAMPLED (hydrograph_resampled.txt):")
 print(f"   Length: {len(resampled)} points")
 print(f"   Duration: {time_resampled[-1]/3600:.2f} hours")
 print(f"   Flow range: {resampled.min():.6f} to {resampled.max():.6f} m³/s")
