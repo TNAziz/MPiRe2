@@ -234,73 +234,101 @@ for t in range(len(Qfs)-1):
     total_mass_biodegraded += 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
 
     #==============================================================================
-    #         Filter calculations (Crank-Nicolson)
+    #         Filter calculations (Crank-Nicolson with adaptive time stepping)
     #==============================================================================
-    a = np.zeros(n)
-    b = np.zeros(n)
-    c_vec = np.zeros(n)
-    d = np.zeros(n)
-    sk = np.zeros(n)
+    # Adaptive time stepping: When retardation is high, use sub-steps
+    # to maintain numerical accuracy with small Courant numbers
 
+    # Calculate maximum retardation factor in filter
+    R_max = 1.0
     for i in range(n):
         if i > 1:
-            Kd, Bio, fe, alfak = Kd2, Bio2, fe2, alfak2
+            Kd_i, fe_i = Kd2, fe2
         else:
-            Kd, Bio, fe, alfak = Kd1, Bio1, fe1, alfak1
-        
-        (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
+            Kd_i, fe_i = Kd1, fe1
+        R_i = 1 + ro * fe_i * Kd_i / nf
+        R_max = max(R_max, R_i)
 
-        # Two-site sorption model (van Genuchten & Wagenet, 1989):
-        # - Equilibrium fraction (fe): Instantaneous sorption via retardation R
-        # - Kinetic fraction (1-fe): Rate-limited sorption via explicit dynamics
-        # Transport is retarded by equilibrium fraction: use Vz/R and Dz/R
+    # Determine number of sub-steps to keep effective retardation moderate
+    # Target: Keep R_eff = R_max / n_substeps < 3.0 for good Courant numbers
+    R_threshold = 3.0
+    n_substeps = int(np.ceil(R_max / R_threshold))
+    dt_sub = dt / n_substeps
 
-        alpha_cn = (Dz / R) * dt / (2 * dz**2)  # Retarded dispersion
-        beta_cn = (Vz / R) * dt / (4 * dz)      # Retarded advection
+    # Log adaptive time stepping for high retardation
+    if n_substeps > 1 and t == 0:
+        print(f"Adaptive time stepping: R_max={R_max:.2f}, using {n_substeps} sub-steps")
 
-        a[i] = -alpha_cn - beta_cn
-        b[i] = 1 + 2 * alpha_cn
-        c_vec[i] = -alpha_cn + beta_cn
+    # Sub-step loop for high retardation
+    for substep in range(n_substeps):
+        a = np.zeros(n)
+        b = np.zeros(n)
+        c_vec = np.zeros(n)
+        d = np.zeros(n)
+        sk = np.zeros(n)
 
-        c_prev_i_minus_1 = cf[i-1] if i > 0 else cp[t]
-        c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i] # Zero-gradient assumption
+        for i in range(n):
+            if i > 1:
+                Kd, Bio, fe, alfak = Kd2, Bio2, fe2, alfak2
+            else:
+                Kd, Bio, fe, alfak = Kd1, Bio1, fe1, alfak1
 
-        d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
-               (1 - 2 * alpha_cn) * cf[i] + \
-               (alpha_cn - beta_cn) * c_prev_i_plus_1
-        
-        # Two-site sorption: Kinetic fraction (1-fe) with rate-limited dynamics
-        # Equilibrium target for kinetic sites
-        S_k_eq = (1 - fe) * Kd * cf[i]
+            (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
 
-        # First-order mass transfer: dS_k/dt = alfak × ρ_b × (S_k,eq - S_k) / ρ_b
-        Aprim_i = alfak * ro * (S_k_eq - skp[i])  # mg/m³/s
-        sk[i] = skp[i] + dt * Aprim_i / ro        # mg/kg (update kinetic sorbed conc)
+            # Two-site sorption model (van Genuchten & Wagenet, 1989):
+            # - Equilibrium fraction (fe): Instantaneous sorption via retardation R
+            # - Kinetic fraction (1-fe): Rate-limited sorption via explicit dynamics
+            # Transport is retarded by equilibrium fraction: use Vz/R and Dz/R
 
-        # Remove kinetic sorption mass from dissolved phase
-        # Kinetic term divided by R to account for retarded reference frame
-        # In retarded frame: C represents effective mass including equilibrium sites
-        A_i = Aprim_i / (s[t] * nf)  # mg/L/s
-        d[i] -= (A_i / R) * dt
+            alpha_cn = (Dz / R) * dt_sub / (2 * dz**2)  # Retarded dispersion (use dt_sub)
+            beta_cn = (Vz / R) * dt_sub / (4 * dz)      # Retarded advection (use dt_sub)
 
-        # Biodegradation: Only dissolved phase biodegrades
-        # In retarded frame: reaction term divided by R
-        d[i] -= (Bio * cf[i] / R) * dt
+            a[i] = -alpha_cn - beta_cn
+            b[i] = 1 + 2 * alpha_cn
+            c_vec[i] = -alpha_cn + beta_cn
 
-    # Adjust for boundary conditions
-    d[0] -= a[0] * cp[t+1] # Use future pond concentration
-    a[0] = 0
-    b[n-1] += c_vec[n-1]
-    c_vec[n-1] = 0
+            # Boundary condition: use current pond concentration (concpond already calculated above)
+            c_prev_i_minus_1 = cf[i-1] if i > 0 else concpond
+            c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i] # Zero-gradient assumption
 
-    # Solve the tridiagonal system
-    c_new = thomas_algorithm(a, b, c_vec, d)
-    
-    # Ensure non-negative concentrations
-    c_new[c_new < 0] = 0
-    
-    cf = c_new
-    skp = sk
+            d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
+                   (1 - 2 * alpha_cn) * cf[i] + \
+                   (alpha_cn - beta_cn) * c_prev_i_plus_1
+
+            # Two-site sorption: Kinetic fraction (1-fe) with rate-limited dynamics
+            # Equilibrium target for kinetic sites
+            S_k_eq = (1 - fe) * Kd * cf[i]
+
+            # First-order mass transfer: dS_k/dt = alfak × ρ_b × (S_k,eq - S_k) / ρ_b
+            Aprim_i = alfak * ro * (S_k_eq - skp[i])  # mg/m³/s
+            sk[i] = skp[i] + dt_sub * Aprim_i / ro    # mg/kg (use dt_sub)
+
+            # Remove kinetic sorption mass from dissolved phase
+            # Kinetic term divided by R to account for retarded reference frame
+            # In retarded frame: C represents effective mass including equilibrium sites
+            A_i = Aprim_i / (s[t] * nf)  # mg/L/s
+            d[i] -= (A_i / R) * dt_sub    # use dt_sub
+
+            # Biodegradation: Only dissolved phase biodegrades
+            # In retarded frame: reaction term divided by R
+            d[i] -= (Bio * cf[i] / R) * dt_sub  # use dt_sub
+
+        # Adjust for boundary conditions
+        d[0] -= a[0] * concpond # Use current pond concentration
+        a[0] = 0
+        b[n-1] += c_vec[n-1]
+        c_vec[n-1] = 0
+
+        # Solve the tridiagonal system
+        c_new = thomas_algorithm(a, b, c_vec, d)
+
+        # Ensure non-negative concentrations
+        c_new[c_new < 0] = 0
+
+        cf = c_new
+        skp = sk
+
+    # End of sub-step loop - cf and skp now contain the final values after all sub-steps
 
     #==============================================================================
     #         Saturated zone calculation (two-site sorption)
