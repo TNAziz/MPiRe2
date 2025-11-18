@@ -50,17 +50,24 @@ class MassBalanceExplorer(ParameterSweep):
             results: List of result dictionaries
             log_scale: Use log scale for x-axis (for parameters spanning orders of magnitude)
         """
+        # Filter out failed runs
+        valid_results = [r for r in results if 'error' not in r]
+
+        if not valid_results:
+            print(f"\n⚠ WARNING: No valid results to plot for {param_name}")
+            return None
+
         fig, axes = plt.subplots(2, 2, figsize=(14, 10))
         fig.suptitle(f'Mass Balance Analysis vs {param_name}', fontsize=14, fontweight='bold')
 
-        # Extract data
-        param_vals = [r.get('param_value', 0) for r in results]
-        errors = [r.get('relative_error', 0) for r in results]
-        mass_in = [r.get('mass_in', 0) for r in results]
-        mass_out = [r.get('mass_out', 0) for r in results]
-        mass_stored = [r.get('mass_stored', 0) for r in results]
-        mass_biodegraded = [r.get('mass_biodegraded', 0) for r in results]
-        mass_volatilized = [r.get('mass_volatilized', 0) for r in results]
+        # Extract data from valid results only
+        param_vals = [r.get('param_value', 0) for r in valid_results]
+        errors = [r.get('relative_error', 0) for r in valid_results]
+        mass_in = [r.get('mass_in', 0) for r in valid_results]
+        mass_out = [r.get('mass_out', 0) for r in valid_results]
+        mass_stored = [r.get('mass_stored', 0) for r in valid_results]
+        mass_biodegraded = [r.get('mass_biodegraded', 0) for r in valid_results]
+        mass_volatilized = [r.get('mass_volatilized', 0) for r in valid_results]
 
         # Calculate percentages
         biodeg_pct = [100 * b / m if m > 0 else 0 for b, m in zip(mass_biodegraded, mass_in)]
@@ -220,10 +227,24 @@ class MassBalanceExplorer(ParameterSweep):
         print(f"SUMMARY STATISTICS - {param_name}")
         print("="*70)
 
-        errors = [r.get('relative_error', 0) for r in results]
-        removals = [r.get('removal_efficiency', 0) for r in results]
+        # Filter out failed runs
+        valid_results = [r for r in results if 'error' not in r]
+        failed_count = len(results) - len(valid_results)
 
-        print(f"\nMass Balance Error Statistics:")
+        if failed_count > 0:
+            print(f"\n⚠ WARNING: {failed_count}/{len(results)} simulations failed")
+            for r in results:
+                if 'error' in r:
+                    print(f"  - {param_name}={r.get('param_value', 'N/A')}: {r.get('error', 'Unknown error')}")
+
+        if not valid_results:
+            print("\n✗ All simulations failed. Cannot compute statistics.")
+            return
+
+        errors = [r.get('relative_error', 0) for r in valid_results]
+        removals = [r.get('removal_efficiency', 0) for r in valid_results]
+
+        print(f"\nMass Balance Error Statistics (n={len(valid_results)}):")
         print(f"  Mean:     {np.mean(errors):8.4f}%")
         print(f"  Std Dev:  {np.std(errors):8.4f}%")
         print(f"  Min:      {np.min(errors):8.4f}%")
@@ -238,12 +259,14 @@ class MassBalanceExplorer(ParameterSweep):
 
         # Count acceptable results
         acceptable = sum(1 for e in errors if abs(e) < 2.0)
-        print(f"\nAcceptable results (|error| < 2%): {acceptable}/{len(results)} ({100*acceptable/len(results):.1f}%)")
+        print(f"\nAcceptable results (|error| < 2%): {acceptable}/{len(valid_results)} ({100*acceptable/len(valid_results):.1f}%)")
 
         # Identify most problematic parameter value
-        max_error_idx = np.argmax([abs(e) for e in errors])
-        print(f"\nMost problematic {param_name}: {results[max_error_idx]['param_value']}")
-        print(f"  Error: {results[max_error_idx]['relative_error']:.4f}%")
+        abs_errors = [abs(e) for e in errors]
+        if abs_errors:
+            max_error_idx = np.argmax(abs_errors)
+            print(f"\nMost problematic {param_name}: {valid_results[max_error_idx]['param_value']}")
+            print(f"  Error: {valid_results[max_error_idx]['relative_error']:.4f}%")
 
 
 def explore_degradation_rate(explorer):
@@ -251,6 +274,15 @@ def explore_degradation_rate(explorer):
     print("\n" + "="*70)
     print("EXPLORING BIODEGRADATION HALF-LIFE EFFECTS")
     print("="*70)
+
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
 
     # Wide range from conservative tracer to highly reactive
     halflife_values = np.array([
@@ -288,6 +320,15 @@ def explore_sorption_coefficient(explorer):
     print("EXPLORING SORPTION COEFFICIENT EFFECTS")
     print("="*70)
 
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
+
     # Range from non-sorbing to highly sorptive
     kd_values = np.array([
         0.0,     # Non-sorbing
@@ -324,6 +365,15 @@ def explore_volatilization_rate(explorer):
     print("EXPLORING VOLATILIZATION RATE EFFECTS")
     print("="*70)
 
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
+
     # Range from non-volatile to highly volatile
     kvol_values = np.array([
         0.0,      # Non-volatile
@@ -357,6 +407,15 @@ def explore_degradation_sorption_interaction(explorer):
     print("\n" + "="*70)
     print("EXPLORING DEGRADATION-SORPTION INTERACTION")
     print("="*70)
+
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
 
     halflife_values = [0.0, 1.0, 5.0, 20.0, 100.0]
     kd_values = [0.0, 0.5, 2.0, 10.0, 50.0]

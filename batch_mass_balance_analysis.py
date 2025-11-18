@@ -37,6 +37,15 @@ def quick_degradation_analysis(explorer):
     print("QUICK BIODEGRADATION ANALYSIS (5 points)")
     print("="*70)
 
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
+
     halflife_values = [0.0, 1.0, 10.0, 50.0, 100.0]
     results = explorer.sweep_single_parameter(
         param_name='HalfBio',
@@ -54,6 +63,15 @@ def quick_sorption_analysis(explorer):
     print("QUICK SORPTION ANALYSIS (5 points)")
     print("="*70)
 
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
+
     kd_values = [0.0, 1.0, 8.274, 20.0, 50.0]
     results = explorer.sweep_single_parameter(
         param_name='Kd1',
@@ -70,6 +88,15 @@ def quick_volatilization_analysis(explorer):
     print("\n" + "="*70)
     print("QUICK VOLATILIZATION ANALYSIS (5 points)")
     print("="*70)
+
+    # Run hydraulics once before parameter sweep
+    print("\nRunning hydraulics model (one-time setup)...")
+    import subprocess
+    from pathlib import Path
+    base_dir = Path(__file__).parent
+    subprocess.run(['python3', str(base_dir / 'hydraulics.py')],
+                   capture_output=True, check=True)
+    print("✓ Hydraulics complete\n")
 
     kvol_values = [0.0, 1e-10, 1e-8, 1e-6, 1e-4]
     results = explorer.sweep_single_parameter(
