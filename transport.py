@@ -288,11 +288,22 @@ for t in range(len(Qfs)-1):
     cp.append(concpond)
 
     # --- Mass Balance Accumulation ---
+    # CRITICAL FIX: Use Crank-Nicolson averaging for mass fluxes (average of old and new concentrations)
+    # This is especially important during overflow events when contaminated water enters and immediately overflows
+    cp_avg = 0.5 * (cp[t] + concpond)  # Average pond concentration during timestep
+
     total_mass_in += Qin[t] * cin[t] * dt * 1000.0
     total_mass_out_pipe += Qpipe[t] * cS[t] * dt * 1000.0
-    total_mass_out_overflow += Qover[t] * cp[t] * dt * 1000.0
-    total_mass_out_infp += Qinfp[t] * cp[t] * dt * 1000.0
+    total_mass_out_overflow += Qover[t] * cp_avg * dt * 1000.0  # Use average concentration
+    total_mass_out_infp += Qinfp[t] * cp_avg * dt * 1000.0      # Use average concentration
     total_mass_out_infsz += Qinfsz[t] * cS[t] * dt * 1000.0
+
+    # DEBUG: Track pond concentration during overflow events
+    if Qover[t] > 0 and t % 50 == 0:
+        if t == 50 or (t > 50 and Qover[t-50] == 0):  # First overflow event
+            print(f"\nDEBUG: Pond during overflow:")
+        print(f"  t={t*dt/3600:.2f}h: Cin={cin[t]:.6f}, cp_old={cp[t]:.6f}, cp_new={concpond:.6f}, cp_avg={cp_avg:.6f} mg/L")
+        print(f"           Qin={Qin[t]:.6f}, Qover={Qover[t]:.6f} m³/s, Mass_in_this_step={Qin[t]*cin[t]*dt*1000:.2f}, Mass_out_overflow={Qover[t]*cp_avg*dt*1000:.2f} mg")
 
     # Accumulate biodegraded mass in filter
     for i in range(n):
@@ -307,7 +318,16 @@ for t in range(len(Qfs)-1):
     #         Filter calculations (Operator Splitting)
     #==============================================================================
     # STEP 1: Transport step (advection-dispersion-reaction)
-    # Solve for intermediate concentration c_star without sorption kinetics
+    # For equilibrium: transport total concentration with retardation
+    # For kinetic: transport dissolved concentration, sorption handled separately
+
+    # For equilibrium sorption, calculate total concentration first
+    if use_equilibrium_sorption:
+        theta_current = s[t] * nf
+        c_total = cf + (ro / theta_current) * skp  # Total concentration (dissolved + sorbed)
+    else:
+        c_total = cf  # For kinetic, just use dissolved
+
     a = np.zeros(n)
     b = np.zeros(n)
     c_vec = np.zeros(n)
@@ -322,23 +342,46 @@ for t in range(len(Qfs)-1):
         (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
 
         # Crank-Nicolson coefficients
-        alpha_cn = Dz * dt / (2 * dz**2)
-        beta_cn = Vz * dt / (4 * dz)
+        # CRITICAL FIX: For equilibrium sorption, include retardation in transport
+        # This ensures that sorbed mass moves with the retarded front, preventing mass loss
+        if use_equilibrium_sorption:
+            # Retarded transport: contaminant moves slower due to sorption
+            Vz_eff = Vz / R
+            Dz_eff = Dz / R
+            alpha_cn = Dz_eff * dt / (2 * dz**2)
+            beta_cn = Vz_eff * dt / (4 * dz)
+        else:
+            # Kinetic sorption: transport dissolved phase only, sorption handled separately
+            alpha_cn = Dz * dt / (2 * dz**2)
+            beta_cn = Vz * dt / (4 * dz)
 
         a[i] = -alpha_cn - beta_cn
         b[i] = 1 + 2 * alpha_cn
         c_vec[i] = -alpha_cn + beta_cn
 
-        c_prev_i_minus_1 = cf[i-1] if i > 0 else cp[t]
-        c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i] # Zero-gradient assumption
+        # For equilibrium: use total concentration; for kinetic: use dissolved only
+        if use_equilibrium_sorption:
+            # Boundary handling for total concentration
+            theta_current = s[t] * nf
+            c_total_i_minus_1 = c_total[i-1] if i > 0 else (cp[t] + (ro/theta_current)*0.0)  # Assume no sorbed in pond
+            c_total_i_plus_1 = c_total[i+1] if i < n-1 else c_total[i]  # Zero-gradient
 
-        d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
-               (1 - 2 * alpha_cn) * cf[i] + \
-               (alpha_cn - beta_cn) * c_prev_i_plus_1
+            d[i] = (alpha_cn + beta_cn) * c_total_i_minus_1 + \
+                   (1 - 2 * alpha_cn) * c_total[i] + \
+                   (alpha_cn - beta_cn) * c_total_i_plus_1
 
-        # Only biodegradation and volatilization in transport step
-        # Sorption will be handled separately in Step 2
-        d[i] -= Bio * cf[i] * dt
+            # Biodegradation acts on dissolved phase only
+            d[i] -= Bio * cf[i] * dt
+        else:
+            # Kinetic sorption: use dissolved concentration
+            c_prev_i_minus_1 = cf[i-1] if i > 0 else cp[t]
+            c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i]
+
+            d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
+                   (1 - 2 * alpha_cn) * cf[i] + \
+                   (alpha_cn - beta_cn) * c_prev_i_plus_1
+
+            d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -365,26 +408,24 @@ for t in range(len(Qfs)-1):
 
         if use_equilibrium_sorption:
             # Instantaneous equilibrium sorption (for high R)
-            # CRITICAL FIX: Ensure mass conservation by partitioning total mass
-            # between dissolved and sorbed phases using retardation factor
+            # FIXED: We transported total concentration (c_total) with retardation.
+            # Now partition c_star_total back into dissolved and sorbed phases.
             #
-            # Total mass (concentration basis): c_star[i]
+            # Total concentration: c_star_total = c_dissolved + (ro/theta)*sk
             # At equilibrium: sk = (1-fe)*Kd*c_dissolved
-            # Mass balance: c_dissolved + (ro/theta)*sk = c_star
-            #              c_dissolved + (ro/theta)*(1-fe)*Kd*c_dissolved = c_star
-            #              c_dissolved * (1 + ro*(1-fe)*Kd/theta) = c_star
-            #              c_dissolved * R_effective = c_star
-            #
-            # Therefore: c_dissolved = c_star / R_effective
-            #            sk = (1-fe)*Kd * c_dissolved
+            # Substituting: c_star_total = c_dissolved + (ro/theta)*(1-fe)*Kd*c_dissolved
+            #              c_star_total = c_dissolved * (1 + ro*(1-fe)*Kd/theta)
+            #              c_star_total = c_dissolved * R_effective
+            # Therefore: c_dissolved = c_star_total / R_effective
 
             R_effective = 1 + (ro * (1 - fe) * Kd) / theta
             c_new[i] = c_star[i] / R_effective  # Dissolved concentration
             sk[i] = (1 - fe) * Kd * c_new[i]    # Sorbed concentration (mg/kg)
 
-            # Verify mass conservation (for debugging)
-            # Total mass should equal: c_new * theta + sk * ro (per unit volume basis)
-            # Which should equal: c_star * theta
+            # Mass conservation is automatically satisfied:
+            # c_new + (ro/theta)*sk = c_new + (ro/theta)*(1-fe)*Kd*c_new
+            #                       = c_new * R_effective
+            #                       = c_star  ✓
         else:
             # Implicit kinetic sorption (stable for all R!)
             # From coupled equations:
@@ -417,6 +458,17 @@ for t in range(len(Qfs)-1):
 
     cf = c_new
     skp = sk
+
+    # DEBUG: Track filter mass every 200 timesteps
+    if t % 200 == 0 or t == len(Qfs) - 2:
+        mass_in_filter_water = np.sum(cf) * (s[t] * nf * dz * Abott) * 1000.0
+        mass_in_filter_soil = np.sum(skp) * (ro * 1000.0) * (dz * Abott)
+        total_mass_in_filter = mass_in_filter_water + mass_in_filter_soil
+        if t == 0:
+            print(f"\nDEBUG: Filter mass tracking:")
+        print(f"  t={t * dt / 3600:.2f}h: Filter mass = {total_mass_in_filter:.2f} mg (water: {mass_in_filter_water:.2e}, soil: {mass_in_filter_soil:.2e})")
+        if use_equilibrium_sorption and t == 200:
+            print(f"    R_effective ~ {1 + (ro * Kd1) / nf:.1e}, cf[0]={cf[0]:.2e}, skp[0]={skp[0]:.2e}")
 
     #==============================================================================
     #         Saturated zone calculation (Operator Splitting - CORRECTED)
@@ -512,17 +564,23 @@ for tt in range(len(TIMES)):
         RESULT2.append(cS[time]*Qpipe[time]*1000.0)
 
 #==============================================================================
-# outC.txt is concentration file
+# outC.txt is concentration file (submerged zone)
 #==============================================================================
 with output_path('outC.txt').open('w') as thefile5:
     for item in RESULT:
         thefile5.write("%s\n" % item)
 #==============================================================================
-# outM.txt is flux file                
+# outM.txt is flux file
 #==============================================================================
 with output_path('outM.txt').open('w') as thefile6:
     for item in RESULT2:
         thefile6.write("%s\n" % item)
+#==============================================================================
+# outCpond.txt is pond concentration file (for debugging)
+#==============================================================================
+with output_path('outCpond.txt').open('w') as thefile7:
+    for item in cp:
+        thefile7.write("%s\n" % item)
 
 print("Crank-Nicolson model run complete. Output files generated.")
 
