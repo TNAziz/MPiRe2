@@ -171,7 +171,7 @@ def cQover(hp,Ap,kWeir,wWeir,expWeir,hW,Qin,Qpf,Qinfp,dt):
         Qover = min((kWeir*wWeir*(2*9.81)**0.5*(hp-hW)**expWeir),(max(((hp-hW)*Ap/dt+(Qin-Qpf-Qinfp)),0.0)))
     return Qover
     
-def cQfs(s,Af,Df,nf,hsz,Dsz,nsz,Ks,Cs,P,sh,flagPIPE,b,QinfszMAX,Qpf,Qhc,dt):
+def cQfs(s,Af,Df,nf,hsz,Dsz,nsz,Ks,Cs,P,sh,flagPIPE,b,QinfszMAX,Qpf,Qhc,dt,Kf,hp):
 #    sEST = s+(Qpf)*dt/(nf*Af*Df)
     sEST = s+Qpf*dt/(nf*Af*Df)
 #    sEST = s
@@ -536,7 +536,7 @@ for t in range(len(flow)):
 #         FILTER
 #==============================================================================
         Qhc = cQhc(s,Af,Df,nf,ss,sfc,Cr,hsz,nsz,Dsz,Qpf,dt)
-        Qfs = cQfs(s,Af,Df,nf,hsz,Dsz,nsz,Ks,Cs,P,sh,flagPIPE,b,QinfszMAX,Qpf,Qhc,dt)
+        Qfs = cQfs(s,Af,Df,nf,hsz,Dsz,nsz,Ks,Cs,P,sh,flagPIPE,b,QinfszMAX,Qpf,Qhc,dt,Kf,hp)
         Qet = cQet(s,Af,Df,nf,sh,ss,sw,Ew,Emax,Qpf,Qfs,Qhc,dt)
         ### water balance ###
         s = max(s+dt/(Af*Df*nf)*(Qpf+Qhc-Qfs-Qet),0.0)

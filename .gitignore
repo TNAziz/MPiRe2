@@ -19,9 +19,15 @@ outputs/*
 outputs/plots/*
 !outputs/plots/.gitkeep
 
+# Mass balance analysis outputs
+mass_balance_analysis/
+testing/parameter_sweep/results/
+
 # Temporary working files
 data/tmp/*
 !data/tmp/.gitkeep
+*.sweep_backup
+test_output.log
 
 # Local workspace definitions
 mPiRE.code-workspace

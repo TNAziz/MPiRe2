@@ -124,6 +124,78 @@ alfak2 = alfak1
 dz=Df/n
 
 #==============================================================================
+# INPUT VALIDATION
+#==============================================================================
+# Check for file existence
+if not output_path('OUTPUTC2.txt').exists():
+    raise FileNotFoundError(
+        "OUTPUTC2.txt not found. Please run hydraulics.py before transport.py"
+    )
+
+# Validate physical parameters
+assert 0 < nf < 1, f"Filter porosity must be 0 < nf < 1, got {nf}"
+assert 0 < nsz < 1, f"Submerged zone porosity must be 0 < nsz < 1, got {nsz}"
+assert Kd1 >= 0, f"Partition coefficient must be non-negative, got {Kd1}"
+assert ro > 0, f"Bulk density must be positive, got {ro}"
+assert dt > 0, f"Time step must be positive, got {dt}"
+assert n > 1, f"Number of filter cells must be > 1, got {n}"
+assert Df > 0, f"Filter depth must be positive, got {Df}"
+assert Abott > 0, f"Bottom area must be positive, got {Abott}"
+assert 0 <= fe1 <= 1, f"Fraction available for sorption must be 0 <= fe1 <= 1, got {fe1}"
+assert 0 < foc1 <= 1, f"Organic carbon fraction must be 0 < foc1 <= 1, got {foc1}"
+assert 0 < foc2 <= 1, f"SZ organic carbon fraction must be 0 < foc2 <= 1, got {foc2}"
+assert HalfBio >= 0, f"Half-life for biodegradation must be non-negative, got {HalfBio}"
+assert Kvol >= 0, f"Volatilization rate must be non-negative, got {Kvol}"
+assert alfak1 >= 0, f"Sorption rate constant must be non-negative, got {alfak1}"
+assert cBack >= 0, f"Background concentration must be non-negative, got {cBack}"
+assert skBack >= 0, f"Background sorbed concentration must be non-negative, got {skBack}"
+
+print("Input validation passed successfully.")
+
+# Determine sorption model (kinetic vs equilibrium) using retardation factor
+# The retardation factor R is the key dimensionless parameter that controls:
+#   1. How much mass is sorbed vs. dissolved
+#   2. Numerical stability of kinetic sorption
+#   3. Whether equilibrium assumption improves accuracy
+
+# Calculate retardation factor (dimensionless)
+R = 1 + (ro * fe1 * Kd1) / nf
+
+# Decision criterion: Use equilibrium sorption for high retardation
+# With operator splitting and implicit kinetic sorption, we can handle moderate R
+# values stably. Use equilibrium for R > 10 where:
+#   - >90% of mass is sorbed
+#   - Equilibrium assumption gives better mass balance than operator splitting
+#   - Splitting error (~0.4%×R) exceeds equilibrium assumption error (~1-2%)
+#
+# Note: Strang splitting (2nd order) was tested for danger zone (50 < R < 200)
+#       but failed for R > 80 due to mass flux inconsistencies. See
+#       STRANG_SPLITTING_TEST_RESULTS.md for details.
+
+R_EQUILIBRIUM_THRESHOLD = 10.0  # Retardation factor threshold (empirically optimal)
+
+use_equilibrium_sorption = (R > R_EQUILIBRIUM_THRESHOLD)
+
+# Calculate additional diagnostic info
+V_filter = Df * Abott * nf  # Filter pore volume (m³)
+Q_mean = np.mean([q for q in Qpf if q > 0]) if any(q > 0 for q in Qpf) else 1e-6  # Mean flow (m³/s)
+tau_residence = V_filter / Q_mean  # Residence time (s)
+percent_sorbed = ((R - 1) / R) * 100  # Percent of mass sorbed at equilibrium
+
+if use_equilibrium_sorption:
+    print(f"Note: Using instantaneous equilibrium sorption")
+    print(f"  Retardation factor: R = {R:.1f} (> {R_EQUILIBRIUM_THRESHOLD:.1f})")
+    print(f"  At equilibrium, {percent_sorbed:.1f}% of mass is sorbed")
+    print(f"  Kd = {Kd1:.2f} L/kg")
+    # For equilibrium sorption, set initial sorbed concentration to equilibrium value
+    skBack = (1 - fe1) * Kd1 * cBack
+else:
+    print(f"Note: Using kinetic sorption with operator splitting")
+    print(f"  Retardation factor: R = {R:.1f} (<= {R_EQUILIBRIUM_THRESHOLD:.1f})")
+    print(f"  Equilibration time: {1/alfak1:.1f} s, Residence time: {tau_residence:.1f} s")
+    print(f"  Kd = {Kd1:.2f} L/kg")
+
+#==============================================================================
 # Transport function (retained for calculating coefficients)
 #==============================================================================
 def transport(i,n,vQpf,vQfs,CUTT,Abott,nf,vS,alfa,dz,fe,Kd,ro):    
@@ -232,23 +304,24 @@ for t in range(len(Qfs)-1):
     total_mass_biodegraded += 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
 
     #==============================================================================
-    #         Filter calculations (Crank-Nicolson)
+    #         Filter calculations (Operator Splitting)
     #==============================================================================
+    # STEP 1: Transport step (advection-dispersion-reaction)
+    # Solve for intermediate concentration c_star without sorption kinetics
     a = np.zeros(n)
     b = np.zeros(n)
     c_vec = np.zeros(n)
     d = np.zeros(n)
-    sk = np.zeros(n)
 
     for i in range(n):
         if i > 1:
             Kd, Bio, fe, alfak = Kd2, Bio2, fe2, alfak2
         else:
             Kd, Bio, fe, alfak = Kd1, Bio1, fe1, alfak1
-        
+
         (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
-        
-        # Retardation is handled on the RHS with reactions
+
+        # Crank-Nicolson coefficients
         alpha_cn = Dz * dt / (2 * dz**2)
         beta_cn = Vz * dt / (4 * dz)
 
@@ -262,14 +335,10 @@ for t in range(len(Qfs)-1):
         d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
                (1 - 2 * alpha_cn) * cf[i] + \
                (alpha_cn - beta_cn) * c_prev_i_plus_1
-        
-        # Handle reactions and sorption explicitly on RHS
-        sek_i = (1 - fe) * Kd * cf[i]
-        Aprim_i = alfak * ro * (sek_i - skp[i])
-        sk[i] = skp[i] + dt * Aprim_i / ro
-        
-        A_i = 1 / (s[t] * nf) * Aprim_i # R is removed from here
-        d[i] -= (A_i / R + Bio * cf[i]) * dt * (1/R) # Apply retardation to reactions
+
+        # Only biodegradation and volatilization in transport step
+        # Sorption will be handled separately in Step 2
+        d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -277,27 +346,134 @@ for t in range(len(Qfs)-1):
     b[n-1] += c_vec[n-1]
     c_vec[n-1] = 0
 
-    # Solve the tridiagonal system
-    c_new = thomas_algorithm(a, b, c_vec, d)
-    
-    # Ensure non-negative concentrations
-    c_new[c_new < 0] = 0
-    
+    # Solve for intermediate concentration (after transport, before sorption)
+    c_star = thomas_algorithm(a, b, c_vec, d)
+    c_star[c_star < 0] = 0
+
+    # STEP 2: Sorption step (implicit analytical solution)
+    # Solve coupled kinetic equations for C and S
+    sk = np.zeros(n)
+    c_new = np.zeros(n)
+
+    for i in range(n):
+        if i > 1:
+            Kd, fe, alfak = Kd2, fe2, alfak2
+        else:
+            Kd, fe, alfak = Kd1, fe1, alfak1
+
+        theta = s[t] * nf  # Porosity
+
+        if use_equilibrium_sorption:
+            # Instantaneous equilibrium sorption (for high R)
+            sk[i] = (1 - fe) * Kd * c_star[i]
+            c_new[i] = c_star[i]
+        else:
+            # Implicit kinetic sorption (stable for all R!)
+            # From coupled equations:
+            #   dC/dt = -(alfak*ro/theta) * (S_eq - S)
+            #   dS/dt = +alfak * (S_eq - S)
+            # where S_eq = (1-fe)*Kd*C
+            #
+            # Analytical implicit solution:
+            # S^(n+1) = [S^n + dt*gamma*C*] / [1 + dt*alfak + dt*gamma*ro/theta]
+            # C^(n+1) = C* - (ro/theta)*(S^(n+1) - S^n)
+            # where gamma = alfak*(1-fe)*Kd
+
+            gamma = alfak * (1 - fe) * Kd  # Coupling coefficient
+            denom = 1 + dt * alfak + dt * gamma * ro / theta
+
+            # Update sorbed concentration (implicit)
+            s_new = (skp[i] + dt * gamma * c_star[i]) / denom
+
+            # Mass balance: change in dissolved = - (ro/theta) * change in sorbed
+            delta_s = s_new - skp[i]
+            c_new[i] = c_star[i] - (ro / theta) * delta_s
+
+            # Ensure non-negative concentration
+            if c_new[i] < 0:
+                c_new[i] = 0
+                # If concentration goes negative, adjust sorbed concentration
+                s_new = skp[i] + theta / ro * c_star[i]
+
+            sk[i] = s_new
+
     cf = c_new
     skp = sk
 
     #==============================================================================
-    #         Saturated zone calculation
+    #         Saturated zone calculation (Operator Splitting - CORRECTED)
     #==============================================================================
-    AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe*Kd*Abott))
-    BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*Abott*dt)
-    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*((1-fe2)*Kd2*cS[t]-sKS[t])*dt)
-    DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*Abott*dt)
-    
-    next_cS = np.float64((AA+BB-CC)/DD) if DD > 0 else 0.0
+    # The original formulation embedded retardation in the transport step,
+    # which is correct for equilibrium sorption but inconsistent with kinetic sorption.
+    # We now handle these cases separately:
+
+    if use_equilibrium_sorption:
+        # For equilibrium sorption: Conserve total mass, then partition at equilibrium
+        # Use actual sorbed mass from previous timestep, not equilibrium assumption
+
+        # Total mass at time t (dissolved + sorbed, in mg)
+        mass_dissolved_t = cS[t] * hsz[t] * nsz * Abott * 1000.0  # mg
+        mass_sorbed_t = sKS[t] * ro * hsz[t] * Abott * 1000.0  # mg
+        total_mass_t = mass_dissolved_t + mass_sorbed_t
+
+        # Mass fluxes (mg)
+        mass_in_flux = 0.5 * (cf[n-1]*Qfs[t] + c_new[n-1]*Qfs[t+1]) * dt * 1000.0
+        mass_out_flux = 0.5 * cS[t] * Qpipe[t] * dt * 1000.0
+        mass_bio_loss = 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
+
+        # Total mass after transport (mg)
+        total_mass_final = total_mass_t + mass_in_flux - mass_out_flux - mass_bio_loss
+
+        # Partition at equilibrium: sKS = (1-fe2)*Kd2*cS
+        # Total mass = cS*V_water + sKS*ro*V_soil
+        #            = cS*V_water + (1-fe2)*Kd2*cS*ro*V_soil
+        #            = cS*(V_water + (1-fe2)*Kd2*ro*V_soil)
+
+        V_water = hsz[t+1] * nsz * Abott * 1000.0  # L
+        V_soil = hsz[t+1] * Abott  # m³
+        denominator = V_water + (1-fe2)*Kd2*ro*V_soil*1000.0  # L
+
+        if denominator > 0:
+            next_cS = total_mass_final / denominator  # mg/L
+            next_sKS = (1 - fe2) * Kd2 * next_cS  # mg/kg
+        else:
+            next_cS = 0.0
+            next_sKS = 0.0
+
+    else:
+        # For kinetic sorption: Use true operator splitting
+        # STEP 1: Transport (dissolved phase only, no retardation)
+        AA_dissolved = np.float64(cS[t]*hsz[t]*nsz*Abott)  # Only dissolved mass
+        BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio2*cS[t]*hsz[t]*nsz*Abott*dt)
+        DD_dissolved = np.float64(hsz[t+1]*nsz*Abott+0.5*Qpipe[t+1]*dt+0.5*Bio2*hsz[t+1]*nsz*Abott*dt)
+
+        cS_star = np.float64((AA_dissolved+BB)/DD_dissolved) if DD_dissolved > 0 else 0.0
+        cS_star = max(cS_star, 0.0)
+
+        # Sorbed concentration adjusts for volume change (mass conserved)
+        if hsz[t+1] > 0 and hsz[t] > 0:
+            sKS_star = sKS[t] * (hsz[t] / hsz[t+1])
+        else:
+            sKS_star = sKS[t]
+
+        # STEP 2: Implicit kinetic sorption
+        theta_sz = nsz
+        gamma_sz = alfak2 * (1 - fe2) * Kd2
+        denom_sz = 1 + dt * alfak2 + dt * gamma_sz * ro / theta_sz
+
+        # Update sorbed concentration (implicit)
+        next_sKS = (sKS_star + dt * gamma_sz * cS_star) / denom_sz
+
+        # Mass balance: change in dissolved = - (ro/theta) * change in sorbed
+        delta_s_sz = next_sKS - sKS_star
+        next_cS = cS_star - (ro / theta_sz) * delta_s_sz
+
+        # Ensure non-negative
+        if next_cS < 0:
+            next_cS = 0
+            next_sKS = sKS_star + theta_sz / ro * cS_star
+
     cS.append(max(next_cS, 0.0))
-    
-    next_sKS = np.float64(sKS[t]+dt*alfak*((1-fe2)*Kd2*cS[t]-sKS[t]))
     sKS.append(max(next_sKS, 0.0))
 
 #==============================================================================
