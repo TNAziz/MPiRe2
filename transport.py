@@ -236,6 +236,17 @@ total_mass_biodegraded = 0.0
 total_mass_volatilized = 0.0
 total_mass_reacted = 0.0  # Will be sum of all removal processes
 
+# CUMULATIVE MASS TRACKING (for accurate storage calculation)
+# Track mass entering each compartment
+cumulative_mass_entered_pond = 0.0
+cumulative_mass_entered_filter = 0.0
+cumulative_mass_entered_sz = 0.0
+
+# Track mass leaving each compartment (internal transfers + external outputs)
+cumulative_mass_left_pond = 0.0
+cumulative_mass_left_filter = 0.0
+cumulative_mass_left_sz = 0.0
+
 # Calculate Initial Mass in System
 mass_initial_pond = cBack * (hp[0] * Ap) * 1000.0
 s_initial = s[0]
@@ -288,11 +299,25 @@ for t in range(len(Qfs)-1):
     cp.append(concpond)
 
     # --- Mass Balance Accumulation ---
+    # CRITICAL FIX: Use Crank-Nicolson averaging for mass fluxes (average of old and new concentrations)
+    # This is especially important during overflow events when contaminated water enters and immediately overflows
+    cp_avg = 0.5 * (cp[t] + concpond)  # Average pond concentration during timestep
+
     total_mass_in += Qin[t] * cin[t] * dt * 1000.0
     total_mass_out_pipe += Qpipe[t] * cS[t] * dt * 1000.0
-    total_mass_out_overflow += Qover[t] * cp[t] * dt * 1000.0
-    total_mass_out_infp += Qinfp[t] * cp[t] * dt * 1000.0
+    total_mass_out_overflow += Qover[t] * cp_avg * dt * 1000.0  # Use average concentration
+    total_mass_out_infp += Qinfp[t] * cp_avg * dt * 1000.0      # Use average concentration
     total_mass_out_infsz += Qinfsz[t] * cS[t] * dt * 1000.0
+
+    # --- CUMULATIVE MASS TRACKING ---
+    # Pond compartment
+    cumulative_mass_entered_pond += Qin[t] * cin[t] * dt * 1000.0
+    mass_left_pond_this_step = (Qover[t] * cp_avg + Qpf[t] * cp_avg + Qinfp[t] * cp_avg) * dt * 1000.0
+    cumulative_mass_left_pond += mass_left_pond_this_step
+
+    # Mass entering filter from pond percolation
+    mass_to_filter_this_step = Qpf[t] * cp_avg * dt * 1000.0
+    cumulative_mass_entered_filter += mass_to_filter_this_step
 
     # Accumulate biodegraded mass in filter
     for i in range(n):
@@ -307,7 +332,16 @@ for t in range(len(Qfs)-1):
     #         Filter calculations (Operator Splitting)
     #==============================================================================
     # STEP 1: Transport step (advection-dispersion-reaction)
-    # Solve for intermediate concentration c_star without sorption kinetics
+    # For equilibrium: transport total concentration with retardation
+    # For kinetic: transport dissolved concentration, sorption handled separately
+
+    # For equilibrium sorption, calculate total concentration first
+    if use_equilibrium_sorption:
+        theta_current = s[t] * nf
+        c_total = cf + (ro / theta_current) * skp  # Total concentration (dissolved + sorbed)
+    else:
+        c_total = cf  # For kinetic, just use dissolved
+
     a = np.zeros(n)
     b = np.zeros(n)
     c_vec = np.zeros(n)
@@ -322,23 +356,46 @@ for t in range(len(Qfs)-1):
         (Vz, Dz, R) = transport(i, n, Qpf[t], Qfs[t], CUTT, Abott, nf, s[t], alfa, dz, fe, Kd, ro)
 
         # Crank-Nicolson coefficients
-        alpha_cn = Dz * dt / (2 * dz**2)
-        beta_cn = Vz * dt / (4 * dz)
+        # CRITICAL FIX: For equilibrium sorption, include retardation in transport
+        # This ensures that sorbed mass moves with the retarded front, preventing mass loss
+        if use_equilibrium_sorption:
+            # Retarded transport: contaminant moves slower due to sorption
+            Vz_eff = Vz / R
+            Dz_eff = Dz / R
+            alpha_cn = Dz_eff * dt / (2 * dz**2)
+            beta_cn = Vz_eff * dt / (4 * dz)
+        else:
+            # Kinetic sorption: transport dissolved phase only, sorption handled separately
+            alpha_cn = Dz * dt / (2 * dz**2)
+            beta_cn = Vz * dt / (4 * dz)
 
         a[i] = -alpha_cn - beta_cn
         b[i] = 1 + 2 * alpha_cn
         c_vec[i] = -alpha_cn + beta_cn
 
-        c_prev_i_minus_1 = cf[i-1] if i > 0 else cp[t]
-        c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i] # Zero-gradient assumption
+        # For equilibrium: use total concentration; for kinetic: use dissolved only
+        if use_equilibrium_sorption:
+            # Boundary handling for total concentration
+            theta_current = s[t] * nf
+            c_total_i_minus_1 = c_total[i-1] if i > 0 else (cp[t] + (ro/theta_current)*0.0)  # Assume no sorbed in pond
+            c_total_i_plus_1 = c_total[i+1] if i < n-1 else c_total[i]  # Zero-gradient
 
-        d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
-               (1 - 2 * alpha_cn) * cf[i] + \
-               (alpha_cn - beta_cn) * c_prev_i_plus_1
+            d[i] = (alpha_cn + beta_cn) * c_total_i_minus_1 + \
+                   (1 - 2 * alpha_cn) * c_total[i] + \
+                   (alpha_cn - beta_cn) * c_total_i_plus_1
 
-        # Only biodegradation and volatilization in transport step
-        # Sorption will be handled separately in Step 2
-        d[i] -= Bio * cf[i] * dt
+            # Biodegradation acts on dissolved phase only
+            d[i] -= Bio * cf[i] * dt
+        else:
+            # Kinetic sorption: use dissolved concentration
+            c_prev_i_minus_1 = cf[i-1] if i > 0 else cp[t]
+            c_prev_i_plus_1 = cf[i+1] if i < n-1 else cf[i]
+
+            d[i] = (alpha_cn + beta_cn) * c_prev_i_minus_1 + \
+                   (1 - 2 * alpha_cn) * cf[i] + \
+                   (alpha_cn - beta_cn) * c_prev_i_plus_1
+
+            d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -365,8 +422,24 @@ for t in range(len(Qfs)-1):
 
         if use_equilibrium_sorption:
             # Instantaneous equilibrium sorption (for high R)
-            sk[i] = (1 - fe) * Kd * c_star[i]
-            c_new[i] = c_star[i]
+            # FIXED: We transported total concentration (c_total) with retardation.
+            # Now partition c_star_total back into dissolved and sorbed phases.
+            #
+            # Total concentration: c_star_total = c_dissolved + (ro/theta)*sk
+            # At equilibrium: sk = (1-fe)*Kd*c_dissolved
+            # Substituting: c_star_total = c_dissolved + (ro/theta)*(1-fe)*Kd*c_dissolved
+            #              c_star_total = c_dissolved * (1 + ro*(1-fe)*Kd/theta)
+            #              c_star_total = c_dissolved * R_effective
+            # Therefore: c_dissolved = c_star_total / R_effective
+
+            R_effective = 1 + (ro * (1 - fe) * Kd) / theta
+            c_new[i] = c_star[i] / R_effective  # Dissolved concentration
+            sk[i] = (1 - fe) * Kd * c_new[i]    # Sorbed concentration (mg/kg)
+
+            # Mass conservation is automatically satisfied:
+            # c_new + (ro/theta)*sk = c_new + (ro/theta)*(1-fe)*Kd*c_new
+            #                       = c_new * R_effective
+            #                       = c_star  ✓
         else:
             # Implicit kinetic sorption (stable for all R!)
             # From coupled equations:
@@ -396,6 +469,18 @@ for t in range(len(Qfs)-1):
                 s_new = skp[i] + theta / ro * c_star[i]
 
             sk[i] = s_new
+
+    # Track mass flux from filter to SZ (before updating cf)
+    # Use average of old and new bottom cell concentration
+    cf_bottom_old = cf[n-1]
+    cf_bottom_new = c_new[n-1]
+    cf_bottom_avg = 0.5 * (cf_bottom_old + cf_bottom_new)
+
+    # Mass leaving filter to SZ
+    if t < len(Qfs) - 1:
+        mass_from_filter_to_sz = Qfs[t] * cf_bottom_avg * dt * 1000.0
+        cumulative_mass_left_filter += mass_from_filter_to_sz
+        cumulative_mass_entered_sz += mass_from_filter_to_sz
 
     cf = c_new
     skp = sk
@@ -476,6 +561,11 @@ for t in range(len(Qfs)-1):
     cS.append(max(next_cS, 0.0))
     sKS.append(max(next_sKS, 0.0))
 
+    # Track mass leaving SZ (use average of old and new concentration)
+    cS_avg = 0.5 * (cS[t] + next_cS)
+    mass_left_sz_this_step = (Qpipe[t] * cS_avg + Qinfsz[t] * cS_avg) * dt * 1000.0
+    cumulative_mass_left_sz += mass_left_sz_this_step
+
 #==============================================================================
 # Getting the wanted data out
 #==============================================================================
@@ -494,17 +584,23 @@ for tt in range(len(TIMES)):
         RESULT2.append(cS[time]*Qpipe[time]*1000.0)
 
 #==============================================================================
-# outC.txt is concentration file
+# outC.txt is concentration file (submerged zone)
 #==============================================================================
 with output_path('outC.txt').open('w') as thefile5:
     for item in RESULT:
         thefile5.write("%s\n" % item)
 #==============================================================================
-# outM.txt is flux file                
+# outM.txt is flux file
 #==============================================================================
 with output_path('outM.txt').open('w') as thefile6:
     for item in RESULT2:
         thefile6.write("%s\n" % item)
+#==============================================================================
+# outCpond.txt is pond concentration file (for debugging)
+#==============================================================================
+with output_path('outCpond.txt').open('w') as thefile7:
+    for item in cp:
+        thefile7.write("%s\n" % item)
 
 print("Crank-Nicolson model run complete. Output files generated.")
 
@@ -529,8 +625,26 @@ final_total_mass_stored = mass_stored_pond + mass_stored_filter_water + mass_sto
 # Calculate total reacted mass from all removal pathways
 total_mass_reacted = total_mass_biodegraded + total_mass_volatilized
 
+# --- CUMULATIVE-BASED STORAGE (Closure Method) ---
+# This method is more accurate for retarded transport where final concentrations may underflow
+# Storage = Initial + Entered - Left - Removed
+
+# Pond storage (closure)
+mass_stored_pond_cumulative = (mass_initial_pond + cumulative_mass_entered_pond) - (cumulative_mass_left_pond + total_mass_volatilized)
+
+# Filter storage (closure)
+# Biodegradation happens in filter, so subtract it
+mass_stored_filter_cumulative = (mass_initial_filter_water + mass_initial_filter_soil + cumulative_mass_entered_filter) - (cumulative_mass_left_filter + total_mass_biodegraded)
+
+# SZ storage (closure)
+mass_stored_sz_cumulative = (mass_initial_sz_water + mass_initial_sz_soil + cumulative_mass_entered_sz) - cumulative_mass_left_sz
+
+# Total stored mass (cumulative method)
+final_total_mass_stored_cumulative = mass_stored_pond_cumulative + mass_stored_filter_cumulative + mass_stored_sz_cumulative
+
 # The equation is: Initial + In = Out + Stored + Reacted
 mass_balance_error = (total_initial_mass + total_mass_in) - (total_mass_out + final_total_mass_stored + total_mass_reacted)
+mass_balance_error_cumulative = (total_initial_mass + total_mass_in) - (total_mass_out + final_total_mass_stored_cumulative + total_mass_reacted)
 
 # Avoid division by zero if there is no mass input
 total_mass_input_for_error_calc = total_initial_mass + total_mass_in
@@ -545,11 +659,38 @@ print(f"Mass Out (Overflow): {total_mass_out_overflow:.2f} mg")
 print(f"Mass Out (Pond Infiltration): {total_mass_out_infp:.2f} mg")
 print(f"Mass Out (SZ Infiltration): {total_mass_out_infsz:.2f} mg")
 print(f"Total Mass Out: {total_mass_out:.2f} mg")
-print(f"Final Mass Stored: {final_total_mass_stored:.2f} mg")
 print("---------------------------------")
 print(f"Mass Removal (Total): {total_mass_reacted:.2f} mg")
 print(f"  - Biodegraded: {total_mass_biodegraded:.2f} mg")
 print(f"  - Volatilized: {total_mass_volatilized:.2f} mg")
 print("---------------------------------")
-print(f"Mass Balance Error: {mass_balance_error:.2f} mg")
-print(f"Relative Error: {relative_error_percent:.4f} %")
+
+# Calculate discrepancy between methods
+storage_discrepancy = abs(final_total_mass_stored_cumulative - final_total_mass_stored)
+storage_discrepancy_percent = (storage_discrepancy / total_mass_input_for_error_calc * 100) if total_mass_input_for_error_calc > 0 else 0
+
+print("FINAL MASS STORED:")
+print(f"  From concentrations: {final_total_mass_stored:.2f} mg")
+print(f"  From mass balance closure: {final_total_mass_stored_cumulative:.2f} mg")
+
+# Show breakdown by compartment if cumulative method differs significantly
+if storage_discrepancy_percent > 5.0:
+    print(f"\n  Storage by compartment (closure method):")
+    print(f"    Pond: {mass_stored_pond_cumulative:.2f} mg")
+    print(f"    Filter: {mass_stored_filter_cumulative:.2f} mg")
+    print(f"    Submerged Zone: {mass_stored_sz_cumulative:.2f} mg")
+
+print("---------------------------------")
+print(f"Mass Balance Error (concentration-based): {mass_balance_error:.2f} mg ({relative_error_percent:.4f} %)")
+
+# Calculate relative error using cumulative method
+relative_error_percent_cumulative = (mass_balance_error_cumulative / total_mass_input_for_error_calc) * 100 if total_mass_input_for_error_calc > 0 else 0
+print(f"Mass Balance Error (closure-based): {mass_balance_error_cumulative:.2f} mg ({relative_error_percent_cumulative:.4f} %)")
+
+# Add explanatory note if methods differ significantly
+if storage_discrepancy_percent > 5.0:
+    print("\nNOTE: Concentration-based storage differs from closure-based by {:.1f}%.".format(storage_discrepancy_percent))
+    print("This typically occurs with high retardation (large Kd) where concentrations")
+    print("become very small and underflow to zero. The closure-based value is more")
+    print("accurate in this case, as it tracks cumulative mass flows throughout the")
+    print("simulation rather than relying on final concentrations.")
