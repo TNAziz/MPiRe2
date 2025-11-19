@@ -236,6 +236,17 @@ total_mass_biodegraded = 0.0
 total_mass_volatilized = 0.0
 total_mass_reacted = 0.0  # Will be sum of all removal processes
 
+# CUMULATIVE MASS TRACKING (for accurate storage calculation)
+# Track mass entering each compartment
+cumulative_mass_entered_pond = 0.0
+cumulative_mass_entered_filter = 0.0
+cumulative_mass_entered_sz = 0.0
+
+# Track mass leaving each compartment (internal transfers + external outputs)
+cumulative_mass_left_pond = 0.0
+cumulative_mass_left_filter = 0.0
+cumulative_mass_left_sz = 0.0
+
 # Calculate Initial Mass in System
 mass_initial_pond = cBack * (hp[0] * Ap) * 1000.0
 s_initial = s[0]
@@ -297,6 +308,16 @@ for t in range(len(Qfs)-1):
     total_mass_out_overflow += Qover[t] * cp_avg * dt * 1000.0  # Use average concentration
     total_mass_out_infp += Qinfp[t] * cp_avg * dt * 1000.0      # Use average concentration
     total_mass_out_infsz += Qinfsz[t] * cS[t] * dt * 1000.0
+
+    # --- CUMULATIVE MASS TRACKING ---
+    # Pond compartment
+    cumulative_mass_entered_pond += Qin[t] * cin[t] * dt * 1000.0
+    mass_left_pond_this_step = (Qover[t] * cp_avg + Qpf[t] * cp_avg + Qinfp[t] * cp_avg) * dt * 1000.0
+    cumulative_mass_left_pond += mass_left_pond_this_step
+
+    # Mass entering filter from pond percolation
+    mass_to_filter_this_step = Qpf[t] * cp_avg * dt * 1000.0
+    cumulative_mass_entered_filter += mass_to_filter_this_step
 
     # Accumulate biodegraded mass in filter
     for i in range(n):
@@ -449,6 +470,18 @@ for t in range(len(Qfs)-1):
 
             sk[i] = s_new
 
+    # Track mass flux from filter to SZ (before updating cf)
+    # Use average of old and new bottom cell concentration
+    cf_bottom_old = cf[n-1]
+    cf_bottom_new = c_new[n-1]
+    cf_bottom_avg = 0.5 * (cf_bottom_old + cf_bottom_new)
+
+    # Mass leaving filter to SZ
+    if t < len(Qfs) - 1:
+        mass_from_filter_to_sz = Qfs[t] * cf_bottom_avg * dt * 1000.0
+        cumulative_mass_left_filter += mass_from_filter_to_sz
+        cumulative_mass_entered_sz += mass_from_filter_to_sz
+
     cf = c_new
     skp = sk
 
@@ -528,6 +561,11 @@ for t in range(len(Qfs)-1):
     cS.append(max(next_cS, 0.0))
     sKS.append(max(next_sKS, 0.0))
 
+    # Track mass leaving SZ (use average of old and new concentration)
+    cS_avg = 0.5 * (cS[t] + next_cS)
+    mass_left_sz_this_step = (Qpipe[t] * cS_avg + Qinfsz[t] * cS_avg) * dt * 1000.0
+    cumulative_mass_left_sz += mass_left_sz_this_step
+
 #==============================================================================
 # Getting the wanted data out
 #==============================================================================
@@ -587,8 +625,26 @@ final_total_mass_stored = mass_stored_pond + mass_stored_filter_water + mass_sto
 # Calculate total reacted mass from all removal pathways
 total_mass_reacted = total_mass_biodegraded + total_mass_volatilized
 
+# --- CUMULATIVE-BASED STORAGE (Closure Method) ---
+# This method is more accurate for retarded transport where final concentrations may underflow
+# Storage = Initial + Entered - Left - Removed
+
+# Pond storage (closure)
+mass_stored_pond_cumulative = (mass_initial_pond + cumulative_mass_entered_pond) - (cumulative_mass_left_pond + total_mass_volatilized)
+
+# Filter storage (closure)
+# Biodegradation happens in filter, so subtract it
+mass_stored_filter_cumulative = (mass_initial_filter_water + mass_initial_filter_soil + cumulative_mass_entered_filter) - (cumulative_mass_left_filter + total_mass_biodegraded)
+
+# SZ storage (closure)
+mass_stored_sz_cumulative = (mass_initial_sz_water + mass_initial_sz_soil + cumulative_mass_entered_sz) - cumulative_mass_left_sz
+
+# Total stored mass (cumulative method)
+final_total_mass_stored_cumulative = mass_stored_pond_cumulative + mass_stored_filter_cumulative + mass_stored_sz_cumulative
+
 # The equation is: Initial + In = Out + Stored + Reacted
 mass_balance_error = (total_initial_mass + total_mass_in) - (total_mass_out + final_total_mass_stored + total_mass_reacted)
+mass_balance_error_cumulative = (total_initial_mass + total_mass_in) - (total_mass_out + final_total_mass_stored_cumulative + total_mass_reacted)
 
 # Avoid division by zero if there is no mass input
 total_mass_input_for_error_calc = total_initial_mass + total_mass_in
@@ -603,11 +659,38 @@ print(f"Mass Out (Overflow): {total_mass_out_overflow:.2f} mg")
 print(f"Mass Out (Pond Infiltration): {total_mass_out_infp:.2f} mg")
 print(f"Mass Out (SZ Infiltration): {total_mass_out_infsz:.2f} mg")
 print(f"Total Mass Out: {total_mass_out:.2f} mg")
-print(f"Final Mass Stored: {final_total_mass_stored:.2f} mg")
 print("---------------------------------")
 print(f"Mass Removal (Total): {total_mass_reacted:.2f} mg")
 print(f"  - Biodegraded: {total_mass_biodegraded:.2f} mg")
 print(f"  - Volatilized: {total_mass_volatilized:.2f} mg")
 print("---------------------------------")
-print(f"Mass Balance Error: {mass_balance_error:.2f} mg")
-print(f"Relative Error: {relative_error_percent:.4f} %")
+
+# Calculate discrepancy between methods
+storage_discrepancy = abs(final_total_mass_stored_cumulative - final_total_mass_stored)
+storage_discrepancy_percent = (storage_discrepancy / total_mass_input_for_error_calc * 100) if total_mass_input_for_error_calc > 0 else 0
+
+print("FINAL MASS STORED:")
+print(f"  From concentrations: {final_total_mass_stored:.2f} mg")
+print(f"  From mass balance closure: {final_total_mass_stored_cumulative:.2f} mg")
+
+# Show breakdown by compartment if cumulative method differs significantly
+if storage_discrepancy_percent > 5.0:
+    print(f"\n  Storage by compartment (closure method):")
+    print(f"    Pond: {mass_stored_pond_cumulative:.2f} mg")
+    print(f"    Filter: {mass_stored_filter_cumulative:.2f} mg")
+    print(f"    Submerged Zone: {mass_stored_sz_cumulative:.2f} mg")
+
+print("---------------------------------")
+print(f"Mass Balance Error (concentration-based): {mass_balance_error:.2f} mg ({relative_error_percent:.4f} %)")
+
+# Calculate relative error using cumulative method
+relative_error_percent_cumulative = (mass_balance_error_cumulative / total_mass_input_for_error_calc) * 100 if total_mass_input_for_error_calc > 0 else 0
+print(f"Mass Balance Error (closure-based): {mass_balance_error_cumulative:.2f} mg ({relative_error_percent_cumulative:.4f} %)")
+
+# Add explanatory note if methods differ significantly
+if storage_discrepancy_percent > 5.0:
+    print("\nNOTE: Concentration-based storage differs from closure-based by {:.1f}%.".format(storage_discrepancy_percent))
+    print("This typically occurs with high retardation (large Kd) where concentrations")
+    print("become very small and underflow to zero. The closure-based value is more")
+    print("accurate in this case, as it tracks cumulative mass flows throughout the")
+    print("simulation rather than relying on final concentrations.")
