@@ -694,3 +694,148 @@ if storage_discrepancy_percent > 5.0:
     print("become very small and underflow to zero. The closure-based value is more")
     print("accurate in this case, as it tracks cumulative mass flows throughout the")
     print("simulation rather than relying on final concentrations.")
+
+#==============================================================================
+# Save Mass Balance Summary to CSV file
+#==============================================================================
+# Calculate cumulative effluent mass (total released from bioretention cell)
+cumulative_effluent_mass = total_mass_out_pipe + total_mass_out_overflow  # mg
+
+# Calculate removal efficiency
+if total_mass_in > 0:
+    removal_efficiency_percent = 100 * (1 - cumulative_effluent_mass / total_mass_in)
+else:
+    removal_efficiency_percent = 0.0
+
+# Create mass balance summary dictionary
+mass_balance_summary = {
+    'simulation_duration_days': times[-1] / 60 / 24,
+    'timesteps': len(Qfs),
+    'dt_seconds': dt,
+
+    # Input
+    'initial_mass_mg': total_initial_mass,
+    'total_mass_in_mg': total_mass_in,
+    'total_input_mg': total_initial_mass + total_mass_in,
+
+    # Output - Pathways
+    'mass_out_pipe_mg': total_mass_out_pipe,
+    'mass_out_overflow_mg': total_mass_out_overflow,
+    'mass_out_pond_infiltration_mg': total_mass_out_infp,
+    'mass_out_sz_infiltration_mg': total_mass_out_infsz,
+    'total_mass_out_mg': total_mass_out,
+
+    # Cumulative Effluent (Pipe + Overflow = released to environment)
+    'cumulative_effluent_mass_mg': cumulative_effluent_mass,
+    'cumulative_effluent_mass_g': cumulative_effluent_mass / 1000.0,
+
+    # Removal Pathways
+    'mass_biodegraded_mg': total_mass_biodegraded,
+    'mass_volatilized_mg': total_mass_volatilized,
+    'total_mass_removed_mg': total_mass_reacted,
+
+    # Storage
+    'mass_stored_concentration_method_mg': final_total_mass_stored,
+    'mass_stored_closure_method_mg': final_total_mass_stored_cumulative,
+    'mass_stored_pond_mg': mass_stored_pond_cumulative,
+    'mass_stored_filter_mg': mass_stored_filter_cumulative,
+    'mass_stored_sz_mg': mass_stored_sz_cumulative,
+
+    # Mass Balance Errors
+    'mass_balance_error_concentration_mg': mass_balance_error,
+    'mass_balance_error_closure_mg': mass_balance_error_cumulative,
+    'mass_balance_error_concentration_percent': relative_error_percent,
+    'mass_balance_error_closure_percent': relative_error_percent_cumulative,
+
+    # Performance Metrics
+    'removal_efficiency_percent': removal_efficiency_percent,
+    'fraction_biodegraded': total_mass_biodegraded / total_input_mg if total_input_mg > 0 else 0,
+    'fraction_volatilized': total_mass_volatilized / total_input_mg if total_input_mg > 0 else 0,
+    'fraction_stored': final_total_mass_stored_cumulative / total_input_mg if total_input_mg > 0 else 0,
+    'fraction_effluent': cumulative_effluent_mass / total_input_mg if total_input_mg > 0 else 0,
+
+    # Sorption Model Info
+    'retardation_factor': R,
+    'sorption_model': 'equilibrium' if use_equilibrium_sorption else 'kinetic',
+    'Kd_L_per_kg': Kd1,
+}
+
+# Write to CSV file
+mass_balance_file = output_path('mass_balance_summary.csv')
+print(f"\nWriting mass balance summary to {mass_balance_file.name}...")
+
+with mass_balance_file.open('w') as f:
+    # Write header
+    f.write(','.join(mass_balance_summary.keys()) + '\n')
+    # Write values
+    f.write(','.join(str(v) for v in mass_balance_summary.values()) + '\n')
+
+print("✓ Mass balance summary saved")
+
+# Also save detailed breakdown in human-readable format
+mass_balance_detailed = output_path('mass_balance_detailed.txt')
+with mass_balance_detailed.open('w') as f:
+    f.write("="*80 + "\n")
+    f.write("DETAILED MASS BALANCE SUMMARY\n")
+    f.write("="*80 + "\n")
+    f.write(f"\nSimulation Duration: {mass_balance_summary['simulation_duration_days']:.2f} days\n")
+    f.write(f"Timesteps: {mass_balance_summary['timesteps']:,} (dt = {dt} seconds)\n")
+    f.write(f"Sorption Model: {mass_balance_summary['sorption_model']}\n")
+    f.write(f"Kd: {Kd1:.2f} L/kg (R = {R:.1f})\n")
+
+    f.write("\n" + "-"*80 + "\n")
+    f.write("MASS INPUTS\n")
+    f.write("-"*80 + "\n")
+    f.write(f"Initial Mass in System:  {total_initial_mass:>15.2f} mg\n")
+    f.write(f"Mass Entered (Influent): {total_mass_in:>15.2f} mg\n")
+    f.write(f"Total Input:             {total_input_mg:>15.2f} mg\n")
+
+    f.write("\n" + "-"*80 + "\n")
+    f.write("MASS OUTPUTS (Where Mass Goes)\n")
+    f.write("-"*80 + "\n")
+    f.write(f"Underdrain Pipe:         {total_mass_out_pipe:>15.2f} mg ({100*total_mass_out_pipe/total_input_mg:>6.2f}%)\n")
+    f.write(f"Overflow (Weir):         {total_mass_out_overflow:>15.2f} mg ({100*total_mass_out_overflow/total_input_mg:>6.2f}%)\n")
+    f.write(f"  >>> CUMULATIVE EFFLUENT: {cumulative_effluent_mass:>13.2f} mg ({removal_efficiency_percent:>6.2f}% removed) <<<\n")
+    f.write(f"\n")
+    f.write(f"Pond Infiltration:       {total_mass_out_infp:>15.2f} mg ({100*total_mass_out_infp/total_input_mg:>6.2f}%)\n")
+    f.write(f"Submerged Zone Infilt:   {total_mass_out_infsz:>15.2f} mg ({100*total_mass_out_infsz/total_input_mg:>6.2f}%)\n")
+
+    f.write("\n" + "-"*80 + "\n")
+    f.write("MASS REMOVAL (Degradation/Transformation)\n")
+    f.write("-"*80 + "\n")
+    f.write(f"Biodegraded:             {total_mass_biodegraded:>15.2f} mg ({100*total_mass_biodegraded/total_input_mg:>6.2f}%)\n")
+    f.write(f"Volatilized:             {total_mass_volatilized:>15.2f} mg ({100*total_mass_volatilized/total_input_mg:>6.2f}%)\n")
+    f.write(f"Total Removed:           {total_mass_reacted:>15.2f} mg ({100*total_mass_reacted/total_input_mg:>6.2f}%)\n")
+
+    f.write("\n" + "-"*80 + "\n")
+    f.write("MASS STORAGE (Remains in System)\n")
+    f.write("-"*80 + "\n")
+    f.write(f"Pond:                    {mass_stored_pond_cumulative:>15.2f} mg\n")
+    f.write(f"Filter:                  {mass_stored_filter_cumulative:>15.2f} mg\n")
+    f.write(f"Submerged Zone:          {mass_stored_sz_cumulative:>15.2f} mg\n")
+    f.write(f"Total Stored:            {final_total_mass_stored_cumulative:>15.2f} mg ({100*final_total_mass_stored_cumulative/total_input_mg:>6.2f}%)\n")
+
+    f.write("\n" + "-"*80 + "\n")
+    f.write("MASS BALANCE CHECK\n")
+    f.write("-"*80 + "\n")
+    f.write(f"Total Input:             {total_input_mg:>15.2f} mg\n")
+    f.write(f"Total Output + Stored:   {total_mass_out + final_total_mass_stored_cumulative + total_mass_reacted:>15.2f} mg\n")
+    f.write(f"Mass Balance Error:      {mass_balance_error_cumulative:>15.2f} mg ({relative_error_percent_cumulative:>6.4f}%)\n")
+
+    f.write("\n" + "="*80 + "\n")
+    f.write("PERFORMANCE SUMMARY\n")
+    f.write("="*80 + "\n")
+    f.write(f"Removal Efficiency:      {removal_efficiency_percent:>15.2f} %\n")
+    f.write(f"Cumulative Effluent:     {cumulative_effluent_mass:>15.2f} mg ({cumulative_effluent_mass/1000:.4f} g)\n")
+    f.write(f"Mass Balance Error:      {relative_error_percent_cumulative:>15.4f} %\n")
+    f.write("="*80 + "\n")
+
+print(f"✓ Detailed mass balance saved to {mass_balance_detailed.name}")
+
+print("\n" + "="*80)
+print("KEY RESULTS")
+print("="*80)
+print(f"Cumulative Effluent Mass:  {cumulative_effluent_mass:.2f} mg ({cumulative_effluent_mass/1000:.4f} g)")
+print(f"Removal Efficiency:        {removal_efficiency_percent:.2f} %")
+print(f"Mass Balance Error:        {relative_error_percent_cumulative:.4f} %")
+print("="*80)
