@@ -408,19 +408,37 @@ for t in range(len(Qfs)-1):
     # We now handle these cases separately:
 
     if use_equilibrium_sorption:
-        # For equilibrium sorption: Use original formulation with retardation
-        # This solves the full retarded transport equation, which is correct when
-        # sorption equilibrium is instantaneous
-        AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe2*Kd2*Abott))
-        BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio2*cS[t]*hsz[t]*nsz*Abott*dt)
-        DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio2*hsz[t+1]*nsz*Abott*dt)
+        # For equilibrium sorption: Conserve total mass, then partition at equilibrium
+        # Use actual sorbed mass from previous timestep, not equilibrium assumption
 
-        cS_star = np.float64((AA+BB)/DD) if DD > 0 else 0.0
-        cS_star = max(cS_star, 0.0)
+        # Total mass at time t (dissolved + sorbed, in mg)
+        mass_dissolved_t = cS[t] * hsz[t] * nsz * Abott * 1000.0  # mg
+        mass_sorbed_t = sKS[t] * ro * hsz[t] * Abott * 1000.0  # mg
+        total_mass_t = mass_dissolved_t + mass_sorbed_t
 
-        # At equilibrium, sorbed concentration follows dissolved concentration
-        next_cS = cS_star
-        next_sKS = (1 - fe2) * Kd2 * next_cS
+        # Mass fluxes (mg)
+        mass_in_flux = 0.5 * (cf[n-1]*Qfs[t] + c_new[n-1]*Qfs[t+1]) * dt * 1000.0
+        mass_out_flux = 0.5 * cS[t] * Qpipe[t] * dt * 1000.0
+        mass_bio_loss = 0.5 * Bio2 * cS[t] * hsz[t] * nsz * Abott * dt * 1000.0
+
+        # Total mass after transport (mg)
+        total_mass_final = total_mass_t + mass_in_flux - mass_out_flux - mass_bio_loss
+
+        # Partition at equilibrium: sKS = (1-fe2)*Kd2*cS
+        # Total mass = cS*V_water + sKS*ro*V_soil
+        #            = cS*V_water + (1-fe2)*Kd2*cS*ro*V_soil
+        #            = cS*(V_water + (1-fe2)*Kd2*ro*V_soil)
+
+        V_water = hsz[t+1] * nsz * Abott * 1000.0  # L
+        V_soil = hsz[t+1] * Abott  # m³
+        denominator = V_water + (1-fe2)*Kd2*ro*V_soil*1000.0  # L
+
+        if denominator > 0:
+            next_cS = total_mass_final / denominator  # mg/L
+            next_sKS = (1 - fe2) * Kd2 * next_cS  # mg/kg
+        else:
+            next_cS = 0.0
+            next_sKS = 0.0
 
     else:
         # For kinetic sorption: Use true operator splitting
