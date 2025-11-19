@@ -123,6 +123,35 @@ fe2 = fe1
 alfak2 = alfak1
 dz=Df/n
 
+#==============================================================================
+# INPUT VALIDATION
+#==============================================================================
+# Check for file existence
+if not output_path('OUTPUTC2.txt').exists():
+    raise FileNotFoundError(
+        "OUTPUTC2.txt not found. Please run hydraulics.py before transport.py"
+    )
+
+# Validate physical parameters
+assert 0 < nf < 1, f"Filter porosity must be 0 < nf < 1, got {nf}"
+assert 0 < nsz < 1, f"Submerged zone porosity must be 0 < nsz < 1, got {nsz}"
+assert Kd1 >= 0, f"Partition coefficient must be non-negative, got {Kd1}"
+assert ro > 0, f"Bulk density must be positive, got {ro}"
+assert dt > 0, f"Time step must be positive, got {dt}"
+assert n > 1, f"Number of filter cells must be > 1, got {n}"
+assert Df > 0, f"Filter depth must be positive, got {Df}"
+assert Abott > 0, f"Bottom area must be positive, got {Abott}"
+assert 0 <= fe1 <= 1, f"Fraction available for sorption must be 0 <= fe1 <= 1, got {fe1}"
+assert 0 < foc1 <= 1, f"Organic carbon fraction must be 0 < foc1 <= 1, got {foc1}"
+assert 0 < foc2 <= 1, f"SZ organic carbon fraction must be 0 < foc2 <= 1, got {foc2}"
+assert HalfBio >= 0, f"Half-life for biodegradation must be non-negative, got {HalfBio}"
+assert Kvol >= 0, f"Volatilization rate must be non-negative, got {Kvol}"
+assert alfak1 >= 0, f"Sorption rate constant must be non-negative, got {alfak1}"
+assert cBack >= 0, f"Background concentration must be non-negative, got {cBack}"
+assert skBack >= 0, f"Background sorbed concentration must be non-negative, got {skBack}"
+
+print("Input validation passed successfully.")
+
 # Determine sorption model (kinetic vs equilibrium) using retardation factor
 # The retardation factor R is the key dimensionless parameter that controls:
 #   1. How much mass is sorbed vs. dissolved
@@ -372,39 +401,59 @@ for t in range(len(Qfs)-1):
     skp = sk
 
     #==============================================================================
-    #         Saturated zone calculation (Operator Splitting)
+    #         Saturated zone calculation (Operator Splitting - CORRECTED)
     #==============================================================================
-    # STEP 1: Transport step for submerged zone
-    AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe2*Kd2*Abott))
-    BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio2*cS[t]*hsz[t]*nsz*Abott*dt)
-    DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio2*hsz[t+1]*nsz*Abott*dt)
+    # The original formulation embedded retardation in the transport step,
+    # which is correct for equilibrium sorption but inconsistent with kinetic sorption.
+    # We now handle these cases separately:
 
-    # Intermediate concentration (after transport, before sorption)
-    cS_star = np.float64((AA+BB)/DD) if DD > 0 else 0.0
-    cS_star = max(cS_star, 0.0)
-
-    # STEP 2: Implicit sorption step for submerged zone
     if use_equilibrium_sorption:
-        # Instantaneous equilibrium sorption
+        # For equilibrium sorption: Use original formulation with retardation
+        # This solves the full retarded transport equation, which is correct when
+        # sorption equilibrium is instantaneous
+        AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe2*Kd2*Abott))
+        BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio2*cS[t]*hsz[t]*nsz*Abott*dt)
+        DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio2*hsz[t+1]*nsz*Abott*dt)
+
+        cS_star = np.float64((AA+BB)/DD) if DD > 0 else 0.0
+        cS_star = max(cS_star, 0.0)
+
+        # At equilibrium, sorbed concentration follows dissolved concentration
         next_cS = cS_star
         next_sKS = (1 - fe2) * Kd2 * next_cS
+
     else:
-        # Implicit kinetic sorption (same as filter zone)
-        theta_sz = nsz  # Submerged zone porosity
+        # For kinetic sorption: Use true operator splitting
+        # STEP 1: Transport (dissolved phase only, no retardation)
+        AA_dissolved = np.float64(cS[t]*hsz[t]*nsz*Abott)  # Only dissolved mass
+        BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio2*cS[t]*hsz[t]*nsz*Abott*dt)
+        DD_dissolved = np.float64(hsz[t+1]*nsz*Abott+0.5*Qpipe[t+1]*dt+0.5*Bio2*hsz[t+1]*nsz*Abott*dt)
+
+        cS_star = np.float64((AA_dissolved+BB)/DD_dissolved) if DD_dissolved > 0 else 0.0
+        cS_star = max(cS_star, 0.0)
+
+        # Sorbed concentration adjusts for volume change (mass conserved)
+        if hsz[t+1] > 0 and hsz[t] > 0:
+            sKS_star = sKS[t] * (hsz[t] / hsz[t+1])
+        else:
+            sKS_star = sKS[t]
+
+        # STEP 2: Implicit kinetic sorption
+        theta_sz = nsz
         gamma_sz = alfak2 * (1 - fe2) * Kd2
         denom_sz = 1 + dt * alfak2 + dt * gamma_sz * ro / theta_sz
 
         # Update sorbed concentration (implicit)
-        next_sKS = (sKS[t] + dt * gamma_sz * cS_star) / denom_sz
+        next_sKS = (sKS_star + dt * gamma_sz * cS_star) / denom_sz
 
         # Mass balance: change in dissolved = - (ro/theta) * change in sorbed
-        delta_s_sz = next_sKS - sKS[t]
+        delta_s_sz = next_sKS - sKS_star
         next_cS = cS_star - (ro / theta_sz) * delta_s_sz
 
         # Ensure non-negative
         if next_cS < 0:
             next_cS = 0
-            next_sKS = sKS[t] + theta_sz / ro * cS_star
+            next_sKS = sKS_star + theta_sz / ro * cS_star
 
     cS.append(max(next_cS, 0.0))
     sKS.append(max(next_sKS, 0.0))
