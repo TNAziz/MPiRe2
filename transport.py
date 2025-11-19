@@ -365,8 +365,26 @@ for t in range(len(Qfs)-1):
 
         if use_equilibrium_sorption:
             # Instantaneous equilibrium sorption (for high R)
-            sk[i] = (1 - fe) * Kd * c_star[i]
-            c_new[i] = c_star[i]
+            # CRITICAL FIX: Ensure mass conservation by partitioning total mass
+            # between dissolved and sorbed phases using retardation factor
+            #
+            # Total mass (concentration basis): c_star[i]
+            # At equilibrium: sk = (1-fe)*Kd*c_dissolved
+            # Mass balance: c_dissolved + (ro/theta)*sk = c_star
+            #              c_dissolved + (ro/theta)*(1-fe)*Kd*c_dissolved = c_star
+            #              c_dissolved * (1 + ro*(1-fe)*Kd/theta) = c_star
+            #              c_dissolved * R_effective = c_star
+            #
+            # Therefore: c_dissolved = c_star / R_effective
+            #            sk = (1-fe)*Kd * c_dissolved
+
+            R_effective = 1 + (ro * (1 - fe) * Kd) / theta
+            c_new[i] = c_star[i] / R_effective  # Dissolved concentration
+            sk[i] = (1 - fe) * Kd * c_new[i]    # Sorbed concentration (mg/kg)
+
+            # Verify mass conservation (for debugging)
+            # Total mass should equal: c_new * theta + sk * ro (per unit volume basis)
+            # Which should equal: c_star * theta
         else:
             # Implicit kinetic sorption (stable for all R!)
             # From coupled equations:

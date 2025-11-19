@@ -152,11 +152,13 @@ class ParameterExtractor:
         # Line 5: skBack (mg/kg) - no conversion
         skBack = params.get('skBack', {}).get('avg', 0)
 
-        # Line 6: fe1 (fraction available for sorption) - NOT IN EXCEL, use default
-        fe1 = 1.0  # Default: all sites available
+        # Line 6: fe1 (fraction of sites that do NOT sorb - inert fraction) - NOT IN EXCEL
+        # For equilibrium sorption with all sites active, fe = 0
+        # The formula sk = (1-fe)*Kd*C means fe=0 gives full sorption
+        fe1 = 0.0  # Default: no inert fraction (all sites participate in sorption)
 
-        # Line 7: fe2 (submerged zone fraction) - NOT IN EXCEL, use default
-        fe2 = 1.0
+        # Line 7: fe2 (submerged zone inert fraction) - NOT IN EXCEL, use default
+        fe2 = 0.0  # Default: no inert fraction
 
         # Line 8: dispersivity (m) - NOT IN EXCEL, calculate from Dm
         # alfa = Dm / V (typical), use small default
