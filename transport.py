@@ -123,16 +123,42 @@ fe2 = fe1
 alfak2 = alfak1
 dz=Df/n
 
-# Instantaneous equilibrium sorption threshold
-# For Kd above this value, assume instantaneous equilibrium instead of kinetic sorption
-# This improves numerical stability and mass balance for highly sorptive pollutants
-KD_EQUILIBRIUM_THRESHOLD = 10.0  # L/kg
-use_equilibrium_sorption = (Kd1 > KD_EQUILIBRIUM_THRESHOLD)
+# Determine sorption model (kinetic vs equilibrium) using retardation factor
+# The retardation factor R is the key dimensionless parameter that controls:
+#   1. How much mass is sorbed vs. dissolved
+#   2. Numerical stability of kinetic sorption
+#   3. Whether equilibrium assumption improves accuracy
+
+# Calculate retardation factor (dimensionless)
+R = 1 + (ro * fe1 * Kd1) / nf
+
+# Decision criterion: Use equilibrium sorption for high retardation
+# When R is large:
+#   - Most mass is sorbed (not dissolved)
+#   - Kinetic sorption becomes numerically unstable
+#   - Equilibrium assumption gives better mass balance
+R_EQUILIBRIUM_THRESHOLD = 10.0  # Retardation factor threshold
+
+use_equilibrium_sorption = (R > R_EQUILIBRIUM_THRESHOLD)
+
+# Calculate additional diagnostic info
+V_filter = Df * Abott * nf  # Filter pore volume (m³)
+Q_mean = np.mean([q for q in Qpf if q > 0]) if any(q > 0 for q in Qpf) else 1e-6  # Mean flow (m³/s)
+tau_residence = V_filter / Q_mean  # Residence time (s)
+percent_sorbed = ((R - 1) / R) * 100  # Percent of mass sorbed at equilibrium
 
 if use_equilibrium_sorption:
-    print(f"Note: Using instantaneous equilibrium sorption (Kd={Kd1:.2f} > {KD_EQUILIBRIUM_THRESHOLD} L/kg)")
+    print(f"Note: Using instantaneous equilibrium sorption")
+    print(f"  Retardation factor: R = {R:.1f} (> {R_EQUILIBRIUM_THRESHOLD:.1f})")
+    print(f"  At equilibrium, {percent_sorbed:.1f}% of mass is sorbed")
+    print(f"  Kd = {Kd1:.2f} L/kg")
     # For equilibrium sorption, set initial sorbed concentration to equilibrium value
     skBack = (1 - fe1) * Kd1 * cBack
+else:
+    print(f"Note: Using kinetic sorption")
+    print(f"  Retardation factor: R = {R:.1f} (<= {R_EQUILIBRIUM_THRESHOLD:.1f})")
+    print(f"  Equilibration time: {1/alfak1:.1f} s, Residence time: {tau_residence:.1f} s")
+    print(f"  Kd = {Kd1:.2f} L/kg")
 
 #==============================================================================
 # Transport function (retained for calculating coefficients)
