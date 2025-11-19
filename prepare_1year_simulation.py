@@ -206,6 +206,8 @@ Examples:
                         help='List available pollutants and exit')
     parser.add_argument('--output-suffix', type=str, default='_2018',
                         help='Suffix for output files (default: _2018)')
+    parser.add_argument('--yes', '-y', action='store_true',
+                        help='Auto-confirm all prompts')
 
     args = parser.parse_args()
 
@@ -272,9 +274,13 @@ Examples:
     if abs(current_dt - dt_sec) > 0.1:
         print(f"\nWARNING: Current dt in geom.txt is {current_dt} seconds")
         print(f"         2018 data uses dt = {dt_sec} seconds")
-        response = input("Update geom.txt? (y/n): ")
-        if response.lower() == 'y':
+        if args.yes:
+            print("Auto-updating geom.txt (--yes flag)")
             update_geom_file(dt_sec)
+        else:
+            response = input("Update geom.txt? (y/n): ")
+            if response.lower() == 'y':
+                update_geom_file(dt_sec)
 
     # Print statistics
     get_simulation_stats(runoff, concentration, times)
