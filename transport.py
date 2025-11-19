@@ -708,15 +708,22 @@ else:
     removal_efficiency_percent = 0.0
 
 # Create mass balance summary dictionary
+# Calculate simulation duration from timesteps and dt
+simulation_duration_seconds = len(Qfs) * dt
+simulation_duration_days = simulation_duration_seconds / 86400.0
+
+# Calculate total input (needed for fractions and detailed output)
+total_input_mg = total_initial_mass + total_mass_in
+
 mass_balance_summary = {
-    'simulation_duration_days': times[-1] / 60 / 24,
+    'simulation_duration_days': simulation_duration_days,
     'timesteps': len(Qfs),
     'dt_seconds': dt,
 
     # Input
     'initial_mass_mg': total_initial_mass,
     'total_mass_in_mg': total_mass_in,
-    'total_input_mg': total_initial_mass + total_mass_in,
+    'total_input_mg': total_input_mg,
 
     # Output - Pathways
     'mass_out_pipe_mg': total_mass_out_pipe,
