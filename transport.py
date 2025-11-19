@@ -267,9 +267,16 @@ for t in range(len(Qfs)-1):
         sek_i = (1 - fe) * Kd * cf[i]
         Aprim_i = alfak * ro * (sek_i - skp[i])
         sk[i] = skp[i] + dt * Aprim_i / ro
-        
-        A_i = 1 / (s[t] * nf) * Aprim_i # R is removed from here
-        d[i] -= (A_i / R + Bio * cf[i]) * dt * (1/R) # Apply retardation to reactions
+
+        # For kinetic sorption with retardation:
+        # The sorption term reduces dissolved concentration
+        # The biodegradation term affects total mass (dissolved + equilibrium sorbed)
+        A_i = 1 / (s[t] * nf) * Aprim_i
+
+        # Apply sorption and biodegradation terms
+        # Both are on RHS, so both contribute to concentration change
+        d[i] -= A_i * dt
+        d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
