@@ -28,6 +28,8 @@ data/tmp/*
 !data/tmp/.gitkeep
 *.sweep_backup
 test_output.log
+*_test_output.log
+quick_test_output.log
 
 # Local workspace definitions
 mPiRE.code-workspace
