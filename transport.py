@@ -138,6 +138,11 @@ R = 1 + (ro * fe1 * Kd1) / nf
 #   - >90% of mass is sorbed
 #   - Equilibrium assumption gives better mass balance than operator splitting
 #   - Splitting error (~0.4%×R) exceeds equilibrium assumption error (~1-2%)
+#
+# Note: Strang splitting (2nd order) was tested for danger zone (50 < R < 200)
+#       but failed for R > 80 due to mass flux inconsistencies. See
+#       STRANG_SPLITTING_TEST_RESULTS.md for details.
+
 R_EQUILIBRIUM_THRESHOLD = 10.0  # Retardation factor threshold (empirically optimal)
 
 use_equilibrium_sorption = (R > R_EQUILIBRIUM_THRESHOLD)
@@ -156,7 +161,7 @@ if use_equilibrium_sorption:
     # For equilibrium sorption, set initial sorbed concentration to equilibrium value
     skBack = (1 - fe1) * Kd1 * cBack
 else:
-    print(f"Note: Using kinetic sorption")
+    print(f"Note: Using kinetic sorption with operator splitting")
     print(f"  Retardation factor: R = {R:.1f} (<= {R_EQUILIBRIUM_THRESHOLD:.1f})")
     print(f"  Equilibration time: {1/alfak1:.1f} s, Residence time: {tau_residence:.1f} s")
     print(f"  Kd = {Kd1:.2f} L/kg")
