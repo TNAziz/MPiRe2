@@ -123,6 +123,17 @@ fe2 = fe1
 alfak2 = alfak1
 dz=Df/n
 
+# Instantaneous equilibrium sorption threshold
+# For Kd above this value, assume instantaneous equilibrium instead of kinetic sorption
+# This improves numerical stability and mass balance for highly sorptive pollutants
+KD_EQUILIBRIUM_THRESHOLD = 10.0  # L/kg
+use_equilibrium_sorption = (Kd1 > KD_EQUILIBRIUM_THRESHOLD)
+
+if use_equilibrium_sorption:
+    print(f"Note: Using instantaneous equilibrium sorption (Kd={Kd1:.2f} > {KD_EQUILIBRIUM_THRESHOLD} L/kg)")
+    # For equilibrium sorption, set initial sorbed concentration to equilibrium value
+    skBack = (1 - fe1) * Kd1 * cBack
+
 #==============================================================================
 # Transport function (retained for calculating coefficients)
 #==============================================================================
@@ -265,18 +276,29 @@ for t in range(len(Qfs)-1):
         
         # Handle reactions and sorption explicitly on RHS
         sek_i = (1 - fe) * Kd * cf[i]
-        Aprim_i = alfak * ro * (sek_i - skp[i])
-        sk[i] = skp[i] + dt * Aprim_i / ro
 
-        # For kinetic sorption with retardation:
-        # The sorption term reduces dissolved concentration
-        # The biodegradation term affects total mass (dissolved + equilibrium sorbed)
-        A_i = 1 / (s[t] * nf) * Aprim_i
+        if use_equilibrium_sorption:
+            # Instantaneous equilibrium sorption: S = (1-fe)*Kd*C
+            # Retardation factor R in Crank-Nicolson handles sorption automatically
+            # No kinetic sorption term needed in concentration equation
+            sk[i] = sek_i  # Set sorbed concentration to equilibrium value
 
-        # Apply sorption and biodegradation terms
-        # Both are on RHS, so both contribute to concentration change
-        d[i] -= A_i * dt
-        d[i] -= Bio * cf[i] * dt
+            # Only biodegradation term needs to be applied
+            d[i] -= Bio * cf[i] * dt
+        else:
+            # Kinetic sorption with explicit mass transfer term
+            Aprim_i = alfak * ro * (sek_i - skp[i])
+            sk[i] = skp[i] + dt * Aprim_i / ro
+
+            # For kinetic sorption with retardation:
+            # The sorption term reduces dissolved concentration
+            # The biodegradation term affects total mass (dissolved + equilibrium sorbed)
+            A_i = 1 / (s[t] * nf) * Aprim_i
+
+            # Apply sorption and biodegradation terms
+            # Both are on RHS, so both contribute to concentration change
+            d[i] -= A_i * dt
+            d[i] -= Bio * cf[i] * dt
 
     # Adjust for boundary conditions
     d[0] -= a[0] * cp[t+1] # Use future pond concentration
@@ -298,13 +320,26 @@ for t in range(len(Qfs)-1):
     #==============================================================================
     AA = np.float64(cS[t]*(hsz[t]*nsz*Abott+hsz[t]*ro*fe*Kd*Abott))
     BB = np.float64(0.5*(cf[n-1]*Qfs[t]+c_new[n-1]*Qfs[t+1])*dt-0.5*dt*cS[t]*Qpipe[t]-0.5*Bio*cS[t]*hsz[t]*nsz*Abott*dt)
-    CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*((1-fe2)*Kd2*cS[t]-sKS[t])*dt)
+
+    if use_equilibrium_sorption:
+        # Instantaneous equilibrium sorption in SZ: no kinetic term
+        CC = 0.0
+    else:
+        # Kinetic sorption mass transfer term
+        CC = np.float64(ro*Abott*0.5*(hsz[t]+hsz[t+1])*alfak*((1-fe2)*Kd2*cS[t]-sKS[t])*dt)
+
     DD = np.float64(hsz[t+1]*nsz*Abott+ro*fe2*Kd2*Abott*hsz[t+1]+0.5*Qpipe[t+1]*dt+0.5*Bio*hsz[t+1]*nsz*Abott*dt)
-    
+
     next_cS = np.float64((AA+BB-CC)/DD) if DD > 0 else 0.0
     cS.append(max(next_cS, 0.0))
-    
-    next_sKS = np.float64(sKS[t]+dt*alfak*((1-fe2)*Kd2*cS[t]-sKS[t]))
+
+    if use_equilibrium_sorption:
+        # Set sorbed concentration to equilibrium value
+        next_sKS = (1 - fe2) * Kd2 * cS[t+1]
+    else:
+        # Kinetic sorption update
+        next_sKS = np.float64(sKS[t]+dt*alfak*((1-fe2)*Kd2*cS[t]-sKS[t]))
+
     sKS.append(max(next_sKS, 0.0))
 
 #==============================================================================
