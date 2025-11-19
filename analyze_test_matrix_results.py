@@ -57,6 +57,20 @@ def load_results(test_case_name):
     else:
         results['pond_conc'] = None
 
+    # Load mass balance summary (NEW)
+    mass_balance_file = output_path(f'mass_balance_summary{suffix}.csv')
+    if mass_balance_file.exists():
+        with open(mass_balance_file, 'r') as f:
+            lines = f.readlines()
+            if len(lines) >= 2:
+                headers = lines[0].strip().split(',')
+                values = lines[1].strip().split(',')
+                results['mass_balance'] = dict(zip(headers, values))
+            else:
+                results['mass_balance'] = None
+    else:
+        results['mass_balance'] = None
+
     return results
 
 
@@ -143,28 +157,46 @@ def calculate_removal_efficiency(test_case_name):
 
 def print_comparison_table(results_dict):
     """Print formatted comparison table"""
-    print("\n" + "="*100)
+    print("\n" + "="*140)
     print("POLLUTANT TEST MATRIX RESULTS COMPARISON")
-    print("="*100)
+    print("="*140)
 
     # Header
-    print(f"\n{'Test Case':<20} {'Max Conc':>12} {'Mean Conc':>12} {'Final Conc':>12} "
-          f"{'Peak Flux':>12} {'Removal %':>12}")
-    print("-"*100)
+    print(f"\n{'Test Case':<20} {'Kd':>8} {'Removal':>10} {'Effluent':>12} "
+          f"{'Mass Err':>10} {'Biodeg':>10} {'Stored':>10} {'Model':<10}")
+    print(f"{'':20} {'(L/kg)':>8} {'(%)':>10} {'(mg)':>12} "
+          f"{'(%)':>10} {'(%)':>10} {'(%)':>10}")
+    print("-"*140)
 
     for test_name in TEST_CASES:
         if test_name in results_dict:
-            stats = results_dict[test_name]['stats']
-            removal = results_dict[test_name]['removal']
+            mb = results_dict[test_name]['results'].get('mass_balance')
 
-            max_c = stats.get('max_concentration', 0)
-            mean_c = stats.get('mean_concentration', 0)
-            final_c = stats.get('final_concentration', 0)
-            peak_flux = stats.get('peak_mass_flux', 0)
-            removal_pct = removal['removal_percent'] if removal else 0
+            if mb:
+                kd = float(mb.get('Kd_L_per_kg', 0))
+                removal = float(mb.get('removal_efficiency_percent', 0))
+                effluent = float(mb.get('cumulative_effluent_mass_mg', 0))
+                error = float(mb.get('mass_balance_error_closure_percent', 0))
+                biodeg = float(mb.get('fraction_biodegraded', 0)) * 100
+                stored = float(mb.get('fraction_stored', 0)) * 100
+                model = mb.get('sorption_model', 'unknown')
 
-            print(f"{test_name:<20} {max_c:>12.6f} {mean_c:>12.6f} {final_c:>12.6f} "
-                  f"{peak_flux:>12.3f} {removal_pct:>11.1f}%")
+                print(f"{test_name:<20} {kd:>8.1f} {removal:>10.2f} {effluent:>12.2f} "
+                      f"{error:>10.4f} {biodeg:>10.2f} {stored:>10.2f} {model:<10}")
+            else:
+                print(f"{test_name:<20} {'N/A':>8} {'N/A':>10} {'N/A':>12} "
+                      f"{'N/A':>10} {'N/A':>10} {'N/A':>10} {'N/A':<10}")
+
+    print("="*140)
+    print("\nColumn Definitions:")
+    print("  Kd         - Partition coefficient (L/kg)")
+    print("  Removal    - Removal efficiency (%)")
+    print("  Effluent   - Cumulative effluent mass released from bioretention (mg)")
+    print("  Mass Err   - Mass balance error (%)")
+    print("  Biodeg     - Fraction biodegraded (%)")
+    print("  Stored     - Fraction stored in media (%)")
+    print("  Model      - Sorption model used (kinetic/equilibrium)")
+    print("="*140)
 
 
 def group_by_sorption_category(results_dict):
@@ -175,24 +207,66 @@ def group_by_sorption_category(results_dict):
         'High Kd (>300)': ['Lead_high', 'Pyrene_high', 'BaP_very_high'],
     }
 
-    print("\n" + "="*100)
+    print("\n" + "="*120)
     print("RESULTS BY SORPTION CATEGORY")
-    print("="*100)
+    print("="*120)
 
     for category, test_names in categories.items():
         print(f"\n{category}")
-        print("-"*100)
+        print("-"*120)
+        print(f"  {'Test Case':<20} {'Removal %':>10} {'Effluent (mg)':>15} {'Mass Error %':>15} {'Sorption Model':<15}")
+        print("-"*120)
 
         removal_values = []
+        effluent_values = []
         for test_name in test_names:
-            if test_name in results_dict and results_dict[test_name]['removal']:
-                removal = results_dict[test_name]['removal']['removal_percent']
-                removal_values.append(removal)
-                print(f"  {test_name:<20} Removal: {removal:>6.1f}%")
+            if test_name in results_dict:
+                mb = results_dict[test_name]['results'].get('mass_balance')
+                if mb:
+                    removal = float(mb.get('removal_efficiency_percent', 0))
+                    effluent = float(mb.get('cumulative_effluent_mass_mg', 0))
+                    error = float(mb.get('mass_balance_error_closure_percent', 0))
+                    model = mb.get('sorption_model', 'unknown')
+
+                    removal_values.append(removal)
+                    effluent_values.append(effluent)
+
+                    print(f"  {test_name:<20} {removal:>10.2f} {effluent:>15.2f} {error:>15.4f} {model:<15}")
 
         if removal_values:
             avg_removal = sum(removal_values) / len(removal_values)
-            print(f"  {'Average':<20} Removal: {avg_removal:>6.1f}%")
+            avg_effluent = sum(effluent_values) / len(effluent_values)
+            print("-"*120)
+            print(f"  {'Category Average':<20} {avg_removal:>10.2f} {avg_effluent:>15.2f}")
+
+
+def print_detailed_mass_balance_table(results_dict):
+    """Print detailed mass balance breakdown for all test cases"""
+    print("\n" + "="*120)
+    print("DETAILED MASS BALANCE BREAKDOWN")
+    print("="*120)
+
+    print(f"\n{'Test Case':<20} {'Mass In':>12} {'Pipe Out':>12} {'Overflow':>12} "
+          f"{'Biodeg':>12} {'Stored':>12}")
+    print(f"{'':20} {'(mg)':>12} {'(mg)':>12} {'(mg)':>12} "
+          f"{'(mg)':>12} {'(mg)':>12}")
+    print("-"*120)
+
+    for test_name in TEST_CASES:
+        if test_name in results_dict:
+            mb = results_dict[test_name]['results'].get('mass_balance')
+
+            if mb:
+                mass_in = float(mb.get('total_mass_in_mg', 0))
+                pipe_out = float(mb.get('mass_out_pipe_mg', 0))
+                overflow = float(mb.get('mass_out_overflow_mg', 0))
+                biodeg = float(mb.get('mass_biodegraded_mg', 0))
+                stored = float(mb.get('mass_stored_closure_method_mg', 0))
+
+                print(f"{test_name:<20} {mass_in:>12.2f} {pipe_out:>12.2f} {overflow:>12.2f} "
+                      f"{biodeg:>12.2f} {stored:>12.2f}")
+
+    print("="*120)
 
 
 def analyze_breakthrough_behavior(results_dict):
@@ -275,32 +349,63 @@ def main():
     # Group by sorption category
     group_by_sorption_category(results_dict)
 
+    # Print detailed mass balance breakdown
+    print_detailed_mass_balance_table(results_dict)
+
     # Analyze breakthrough behavior
     analyze_breakthrough_behavior(results_dict)
 
     # Summary insights
-    print("\n" + "="*100)
+    print("\n" + "="*120)
     print("KEY INSIGHTS")
-    print("="*100)
+    print("="*120)
 
     removal_by_kd = {}
+    effluent_by_kd = {}
+    mass_errors = []
+
     for test_name, data in results_dict.items():
-        if data['removal']:
-            removal_by_kd[test_name] = data['removal']['removal_percent']
+        mb = data['results'].get('mass_balance')
+        if mb:
+            removal_by_kd[test_name] = float(mb.get('removal_efficiency_percent', 0))
+            effluent_by_kd[test_name] = float(mb.get('cumulative_effluent_mass_mg', 0))
+            mass_errors.append(float(mb.get('mass_balance_error_closure_percent', 0)))
 
     if removal_by_kd:
         best_removal = max(removal_by_kd.items(), key=lambda x: x[1])
         worst_removal = min(removal_by_kd.items(), key=lambda x: x[1])
 
-        print(f"\n✓ Best removal:  {best_removal[0]:<20} ({best_removal[1]:.1f}%)")
-        print(f"✓ Worst removal: {worst_removal[0]:<20} ({worst_removal[1]:.1f}%)")
+        print(f"\n✓ Best removal:  {best_removal[0]:<20} ({best_removal[1]:.2f}%)")
+        print(f"✓ Worst removal: {worst_removal[0]:<20} ({worst_removal[1]:.2f}%)")
 
         avg_removal = sum(removal_by_kd.values()) / len(removal_by_kd)
-        print(f"\n✓ Average removal across all pollutants: {avg_removal:.1f}%")
+        print(f"\n✓ Average removal across all pollutants: {avg_removal:.2f}%")
 
-    print("\n" + "="*100)
+    if effluent_by_kd:
+        min_effluent = min(effluent_by_kd.items(), key=lambda x: x[1])
+        max_effluent = max(effluent_by_kd.items(), key=lambda x: x[1])
+        total_effluent = sum(effluent_by_kd.values())
+
+        print(f"\n✓ Lowest effluent:  {min_effluent[0]:<20} ({min_effluent[1]:.2f} mg)")
+        print(f"✓ Highest effluent: {max_effluent[0]:<20} ({max_effluent[1]:.2f} mg)")
+        print(f"✓ Total cumulative effluent (all pollutants): {total_effluent:.2f} mg ({total_effluent/1000:.4f} g)")
+
+    if mass_errors:
+        avg_error = sum(mass_errors) / len(mass_errors)
+        max_error = max(mass_errors)
+        print(f"\n✓ Mass balance performance:")
+        print(f"  Average error: {avg_error:.4f}%")
+        print(f"  Maximum error: {max_error:.4f}%")
+        if max_error < 2.0:
+            print(f"  Status: ✓ EXCELLENT (all < 2%)")
+        elif max_error < 5.0:
+            print(f"  Status: ✓ GOOD (all < 5%)")
+        else:
+            print(f"  Status: ⚠ NEEDS REVIEW (some > 5%)")
+
+    print("\n" + "="*120)
     print("ANALYSIS COMPLETE")
-    print("="*100)
+    print("="*120)
 
 
 if __name__ == '__main__':

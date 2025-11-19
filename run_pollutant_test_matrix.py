@@ -249,12 +249,23 @@ def save_results(test_case):
     """Save results with test case name"""
     suffix = f"_{test_case['name']}"
 
-    output_files = ['outC.txt', 'outM.txt', 'outCpond.txt', 'OUTPUTC2.txt']
+    output_files = [
+        'outC.txt',
+        'outM.txt',
+        'outCpond.txt',
+        'OUTPUTC2.txt',
+        'mass_balance_summary.csv',
+        'mass_balance_detailed.txt'
+    ]
 
     for filename in output_files:
         source = output_path(filename)
         if source.exists():
-            dest = output_path(filename.replace('.txt', f'{suffix}.txt'))
+            # Preserve extension for CSV files
+            if filename.endswith('.csv'):
+                dest = output_path(filename.replace('.csv', f'{suffix}.csv'))
+            else:
+                dest = output_path(filename.replace('.txt', f'{suffix}.txt'))
             shutil.copy(source, dest)
             print(f"  Saved: {dest.name}")
 
