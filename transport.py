@@ -298,13 +298,6 @@ for t in range(len(Qfs)-1):
     total_mass_out_infp += Qinfp[t] * cp_avg * dt * 1000.0      # Use average concentration
     total_mass_out_infsz += Qinfsz[t] * cS[t] * dt * 1000.0
 
-    # DEBUG: Track pond concentration during overflow events
-    if Qover[t] > 0 and t % 50 == 0:
-        if t == 50 or (t > 50 and Qover[t-50] == 0):  # First overflow event
-            print(f"\nDEBUG: Pond during overflow:")
-        print(f"  t={t*dt/3600:.2f}h: Cin={cin[t]:.6f}, cp_old={cp[t]:.6f}, cp_new={concpond:.6f}, cp_avg={cp_avg:.6f} mg/L")
-        print(f"           Qin={Qin[t]:.6f}, Qover={Qover[t]:.6f} m³/s, Mass_in_this_step={Qin[t]*cin[t]*dt*1000:.2f}, Mass_out_overflow={Qover[t]*cp_avg*dt*1000:.2f} mg")
-
     # Accumulate biodegraded mass in filter
     for i in range(n):
         Bio = Bio1 if i <= 1 else Bio2
@@ -458,17 +451,6 @@ for t in range(len(Qfs)-1):
 
     cf = c_new
     skp = sk
-
-    # DEBUG: Track filter mass every 200 timesteps
-    if t % 200 == 0 or t == len(Qfs) - 2:
-        mass_in_filter_water = np.sum(cf) * (s[t] * nf * dz * Abott) * 1000.0
-        mass_in_filter_soil = np.sum(skp) * (ro * 1000.0) * (dz * Abott)
-        total_mass_in_filter = mass_in_filter_water + mass_in_filter_soil
-        if t == 0:
-            print(f"\nDEBUG: Filter mass tracking:")
-        print(f"  t={t * dt / 3600:.2f}h: Filter mass = {total_mass_in_filter:.2f} mg (water: {mass_in_filter_water:.2e}, soil: {mass_in_filter_soil:.2e})")
-        if use_equilibrium_sorption and t == 200:
-            print(f"    R_effective ~ {1 + (ro * Kd1) / nf:.1e}, cf[0]={cf[0]:.2e}, skp[0]={skp[0]:.2e}")
 
     #==============================================================================
     #         Saturated zone calculation (Operator Splitting - CORRECTED)
