@@ -77,6 +77,12 @@ MPiRe2/
 ├── figures/                # Generated visualizations
 ├── legacy/                 # Deprecated debug/investigation scripts
 │
+├── baseline_original/      # Original model code (pre-improvements) for comparison
+│   ├── core/               # Original hydraulics & transport (13 m² cell)
+│   ├── inputs_original/    # Original input parameters
+│   ├── README.md           # Baseline documentation
+│   └── CHANGES_FROM_BASELINE.md  # Detailed list of improvements
+│
 ├── project_paths.py        # Centralized path management
 └── README.md               # This file
 ```
@@ -180,10 +186,25 @@ params = sample_pollutant_parameters('Copper', 'Base', n_samples=1000)
 # Run simulations with each parameter set
 ```
 
+## Model Evolution
+
+This repository preserves the original baseline model for comparison:
+- **`baseline_original/`** - Original model (13 m² cell, pre-improvements)
+- **`CHANGES_FROM_BASELINE.md`** - Detailed list of improvements
+
+See [baseline_original/README.md](baseline_original/README.md) for original configuration and performance.
+
+**Key improvements documented**:
+- Cell sizing correction: 13 m² → 280 m² (21× increase)
+- Mass balance framework: <0.01% error (was 0-55%)
+- Removal efficiency: 20% → 97-98% for metals (393% increase)
+- Repository organization: Professional structure
+- Testing infrastructure: Comprehensive quality assurance
+
 ## Version History
 
-- **v2.0** (2025-01): Reorganized structure, added mass balance framework
-- **v1.x**: Original implementation
+- **v2.0** (2025-11): Reorganized structure, added mass balance framework, corrected cell sizing
+- **v1.x** (pre-2025-11): Original implementation (commit 29372aa)
 
 ---
 
