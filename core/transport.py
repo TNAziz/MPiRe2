@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 # Add project root to path for imports
-_root = Path(__file__).resolve().parent
+_root = Path(__file__).resolve().parent.parent
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
@@ -201,7 +201,10 @@ if use_equilibrium_sorption:
 else:
     print(f"Note: Using kinetic sorption with operator splitting")
     print(f"  Retardation factor: R = {R:.1f} (<= {R_EQUILIBRIUM_THRESHOLD:.1f})")
-    print(f"  Equilibration time: {1/alfak1:.1f} s, Residence time: {tau_residence:.1f} s")
+    if alfak1 > 0:
+        print(f"  Equilibration time: {1/alfak1:.1f} s, Residence time: {tau_residence:.1f} s")
+    else:
+        print(f"  Equilibration time: inf (alfak=0), Residence time: {tau_residence:.1f} s")
     print(f"  Kd = {Kd1:.2f} L/kg")
 
 #==============================================================================
