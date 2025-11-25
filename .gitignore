@@ -29,7 +29,8 @@ data/tmp/*
 *.sweep_backup
 test_output.log
 *_test_output.log
-quick_test_output.log
+*_test_*.log
+quick_test*.log
 
 # Local workspace definitions
 mPiRE.code-workspace
