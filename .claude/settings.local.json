@@ -38,7 +38,8 @@
       "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" compare_timesteps_simple.py)",
       "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" analyze_timescales.py)",
       "Bash(cat:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pip install openpyxl)"
     ],
     "deny": [],
     "ask": []
