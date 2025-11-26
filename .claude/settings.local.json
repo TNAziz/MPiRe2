@@ -32,7 +32,13 @@
       "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" kvalitetCHwComm_LW.py)",
       "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" kvalitetCHwComm_LW_CrankNicolson.py)",
       "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" compare_transport_mass_balance.py)",
-      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" summarize_transport_comparison.py)"
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" summarize_transport_comparison.py)",
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" compare_timesteps_comprehensive.py)",
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" resample_to_20s.py)",
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" compare_timesteps_simple.py)",
+      "Bash(\"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" analyze_timescales.py)",
+      "Bash(cat:*)",
+      "Bash(python:*)"
     ],
     "deny": [],
     "ask": []

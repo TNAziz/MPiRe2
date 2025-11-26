@@ -789,7 +789,7 @@ with mass_balance_file.open('w') as f:
     # Write values
     f.write(','.join(str(v) for v in mass_balance_summary.values()) + '\n')
 
-print("✓ Mass balance summary saved")
+print("Mass balance summary saved")
 
 # Also save detailed breakdown in human-readable format
 mass_balance_detailed = output_path('mass_balance_detailed.txt')
@@ -849,7 +849,7 @@ with mass_balance_detailed.open('w') as f:
     f.write(f"Mass Balance Error:      {relative_error_percent_cumulative:>15.4f} %\n")
     f.write("="*80 + "\n")
 
-print(f"✓ Detailed mass balance saved to {mass_balance_detailed.name}")
+print(f"Detailed mass balance saved to {mass_balance_detailed.name}")
 
 print("\n" + "="*80)
 print("KEY RESULTS")
