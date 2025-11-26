@@ -54,19 +54,50 @@ MPiRe2/
 │   ├── hydraulics.py       # Hydraulic model
 │   └── transport.py        # Transport & fate model
 │
+├── analysis/               # Analysis and sensitivity scripts
+│   ├── run_contaminant_sensitivity.py     # Contaminant parameter sensitivity (Kd, t_1/2, Kvol, alpha_k)
+│   ├── test_contaminant_sensitivity.py    # Validation test for sensitivity analysis
+│   ├── regenerate_contaminant_reports.py  # Regenerate plots from saved results
+│   ├── run_sensitivity_analysis_oat.py    # One-at-a-time sensitivity (general)
+│   ├── run_sensitivity_analysis_2d.py     # 2D parameter space exploration
+│   ├── visualize_sensitivity_results.py   # Visualization utilities
+│   ├── compare_timesteps_comprehensive.py # Timestep comparison analysis
+│   ├── compare_timesteps_simple.py        # Simple timestep comparison
+│   ├── compare_single_test.py             # Single test comparison
+│   ├── resample_to_20s.py                 # Resample data to 20s resolution
+│   └── analyze_timescales.py              # Timescale analysis
+│
 ├── tools/                  # Utility scripts
 │   ├── parameter_sampling/ # Random parameter sampling for Monte Carlo
 │   ├── data_preparation/   # Data processing and input generation
 │   ├── analysis/           # Results analysis and post-processing
 │   └── testing/            # Test frameworks and validation
 │
-├── hpc/                    # HPC cluster scripts (Monte Carlo, 91,800 runs)
+├── hpc/                    # HPC cluster scripts
+│   ├── DegradationHPC_v012725.py  # HPC transport model
+│   ├── HydraulicsHPC_v042924.py   # HPC hydraulics model
+│   ├── MPiRe BRC MC_052925.py     # Monte Carlo runner
+│   ├── array_submit.sh            # Array job submission script
+│   └── MCsubmit.sh                # Monte Carlo submission script
 │
 ├── docs/                   # Documentation
 │   ├── architecture/       # Code design and architecture
 │   ├── setup/              # Setup and configuration guides
 │   ├── results/            # Test results and analysis reports
-│   └── guides/             # User guides and tutorials
+│   ├── guides/             # Active user guides and analysis documentation
+│   │   ├── CONTAMINANT_SENSITIVITY_GUIDE.md          # Contaminant sensitivity analysis guide
+│   │   ├── CONTAMINANT_SENSITIVITY_QUICKSTART.md     # Quick reference for sensitivity
+│   │   ├── CONTAMINANT_SENSITIVITY_HYDRAULIC_CONDITIONS.md  # Hydraulic conditions used
+│   │   ├── MODEL_EQUATIONS_VERIFICATION.md           # Equation verification vs. literature
+│   │   ├── PARAMETER_SENSITIVITY_RANGES.md           # Parameter ranges for sensitivity
+│   │   ├── SENSITIVITY_ANALYSIS_GUIDE.md             # General sensitivity guide
+│   │   ├── SENSITIVITY_ANALYSIS_README.md            # Sensitivity README
+│   │   ├── MASS_BALANCE_REVIEW.md                    # Mass balance framework
+│   │   ├── SIMULATION_OUTPUTS_GUIDE.md               # Output file documentation
+│   │   ├── TIMESTEP_COMPARISON_INSTRUCTIONS.md       # Timestep testing guide
+│   │   └── ... (14 total guide files)
+│   └── archive/            # Historical documentation (bug fixes, investigations)
+│       └── ... (28 archived debug/fix documents)
 │
 ├── data/                   # Data files
 │   ├── raw/                # Original 2018 storm data (73 days)
@@ -84,6 +115,8 @@ MPiRe2/
 │   └── CHANGES_FROM_BASELINE.md  # Detailed list of improvements
 │
 ├── project_paths.py        # Centralized path management
+├── requirements.txt        # Python dependencies
+├── QUICK_START.md          # Quick start guide
 └── README.md               # This file
 ```
 
@@ -116,12 +149,21 @@ Each folder contains its own README with detailed documentation.
 ## Documentation
 
 ### Getting Started
+- [Quick Start](QUICK_START.md) - Get up and running quickly
 - [Setup Guide](docs/setup/SETUP_1YEAR_SIMULATION_GUIDE.md) - Configure 73-day simulation
 - [Parameter Correction](docs/setup/PARAMETER_CORRECTION.md) - Cell sizing details
 
+### Sensitivity Analysis
+- [Contaminant Sensitivity Guide](docs/guides/CONTAMINANT_SENSITIVITY_GUIDE.md) - Complete guide for Kd, t_1/2, Kvol, alpha_k
+- [Quick Start Guide](docs/guides/CONTAMINANT_SENSITIVITY_QUICKSTART.md) - Run sensitivity analysis in 5 minutes
+- [Hydraulic Conditions](docs/guides/CONTAMINANT_SENSITIVITY_HYDRAULIC_CONDITIONS.md) - 2018 field data details
+- [Model Equations Verification](docs/guides/MODEL_EQUATIONS_VERIFICATION.md) - Equation validation vs. literature
+- [Parameter Ranges](docs/guides/PARAMETER_SENSITIVITY_RANGES.md) - Sensitivity parameter ranges
+
 ### User Guides
+- [Simulation Outputs](docs/guides/SIMULATION_OUTPUTS_GUIDE.md) - Understanding output files
+- [Mass Balance Framework](docs/guides/MASS_BALANCE_REVIEW.md) - Mass tracking and closure
 - [Running Tests](docs/guides/RUNNING_TESTS_INSTRUCTIONS.md) - Test execution
-- [Mass Balance Output](docs/guides/MASS_BALANCE_OUTPUT_DOCUMENTATION.md) - Output documentation
 - [Parameter Sampling](docs/guides/POLLUTANT_PARAMETER_SAMPLING_GUIDE.md) - Monte Carlo guide
 
 ### Model Understanding
@@ -168,6 +210,25 @@ python3 tools/testing/run_pollutant_test_matrix.py
 ```
 
 ## Common Tasks
+
+### Run Sensitivity Analysis
+
+```bash
+# Contaminant parameter sensitivity (Kd, t_1/2, Kvol, alpha_k)
+python analysis/run_contaminant_sensitivity.py
+
+# Results saved to:
+#   outputs/contaminant_sensitivity_results.csv
+#   outputs/contaminant_sensitivity_summary.txt
+#   outputs/plots/contaminant_sensitivity_comprehensive.png
+```
+
+### Compare Timesteps
+
+```bash
+# Compare different timestep sizes (e.g., 20s vs 100s)
+python analysis/compare_timesteps_simple.py
+```
 
 ### Change Cell Size
 
