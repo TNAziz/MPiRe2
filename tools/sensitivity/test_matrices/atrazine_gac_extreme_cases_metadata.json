@@ -1,0 +1,6 @@
+{
+  "contaminant": "Atrazine",
+  "media": "GAC",
+  "sampling_method": "Extreme cases",
+  "description": "Min/max corners and single-parameter extremes"
+}

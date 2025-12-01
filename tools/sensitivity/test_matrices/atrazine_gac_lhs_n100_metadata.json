@@ -1,0 +1,12 @@
+{
+  "contaminant": "Atrazine",
+  "media": "GAC",
+  "sampling_method": "Latin Hypercube",
+  "n_samples": 100,
+  "parameters": [
+    "Kd",
+    "alfak",
+    "halfbio",
+    "Kvol"
+  ]
+}
