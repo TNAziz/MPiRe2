@@ -1,0 +1,418 @@
+{
+  "timestamp": "2025-12-01T21:10:24.395099",
+  "n_samples": 50,
+  "include_extreme_cases": true,
+  "total_pairs": 102,
+  "successful": 102,
+  "failed": 0,
+  "pairs": {
+    "Atrazine_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Base_extreme_cases.csv"
+    ],
+    "Atrazine_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Biochar_extreme_cases.csv"
+    ],
+    "Atrazine_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_GAC_extreme_cases.csv"
+    ],
+    "Atrazine_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Iron_Filings_extreme_cases.csv"
+    ],
+    "Atrazine_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Wood_Chip_extreme_cases.csv"
+    ],
+    "Atrazine_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Atrazine_Zeolite_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Base_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Biochar_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_GAC_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Iron_Filings_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Wood_Chip_extreme_cases.csv"
+    ],
+    "Benzo[a]pyrene_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Benzoapyrene_Zeolite_extreme_cases.csv"
+    ],
+    "Bifenthrin_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Base_extreme_cases.csv"
+    ],
+    "Bifenthrin_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Biochar_extreme_cases.csv"
+    ],
+    "Bifenthrin_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_GAC_extreme_cases.csv"
+    ],
+    "Bifenthrin_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Iron_Filings_extreme_cases.csv"
+    ],
+    "Bifenthrin_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Wood_Chip_extreme_cases.csv"
+    ],
+    "Bifenthrin_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Bifenthrin_Zeolite_extreme_cases.csv"
+    ],
+    "Cadmium_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Base_extreme_cases.csv"
+    ],
+    "Cadmium_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Biochar_extreme_cases.csv"
+    ],
+    "Cadmium_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_GAC_extreme_cases.csv"
+    ],
+    "Cadmium_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Iron_Filings_extreme_cases.csv"
+    ],
+    "Cadmium_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Wood_Chip_extreme_cases.csv"
+    ],
+    "Cadmium_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Cadmium_Zeolite_extreme_cases.csv"
+    ],
+    "Caffeine_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Base_extreme_cases.csv"
+    ],
+    "Caffeine_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Biochar_extreme_cases.csv"
+    ],
+    "Caffeine_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_GAC_extreme_cases.csv"
+    ],
+    "Caffeine_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Iron_Filings_extreme_cases.csv"
+    ],
+    "Caffeine_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Wood_Chip_extreme_cases.csv"
+    ],
+    "Caffeine_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Caffeine_Zeolite_extreme_cases.csv"
+    ],
+    "Carbendazim_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Base_extreme_cases.csv"
+    ],
+    "Carbendazim_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Biochar_extreme_cases.csv"
+    ],
+    "Carbendazim_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_GAC_extreme_cases.csv"
+    ],
+    "Carbendazim_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Iron_Filings_extreme_cases.csv"
+    ],
+    "Carbendazim_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Wood_Chip_extreme_cases.csv"
+    ],
+    "Carbendazim_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Carbendazim_Zeolite_extreme_cases.csv"
+    ],
+    "Copper_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Base_extreme_cases.csv"
+    ],
+    "Copper_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Biochar_extreme_cases.csv"
+    ],
+    "Copper_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_GAC_extreme_cases.csv"
+    ],
+    "Copper_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Iron_Filings_extreme_cases.csv"
+    ],
+    "Copper_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Wood_Chip_extreme_cases.csv"
+    ],
+    "Copper_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Copper_Zeolite_extreme_cases.csv"
+    ],
+    "DEHP_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Base_extreme_cases.csv"
+    ],
+    "DEHP_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Biochar_extreme_cases.csv"
+    ],
+    "DEHP_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_GAC_extreme_cases.csv"
+    ],
+    "DEHP_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Iron_Filings_extreme_cases.csv"
+    ],
+    "DEHP_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Wood_Chip_extreme_cases.csv"
+    ],
+    "DEHP_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/DEHP_Zeolite_extreme_cases.csv"
+    ],
+    "Fipronil_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Base_extreme_cases.csv"
+    ],
+    "Fipronil_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Biochar_extreme_cases.csv"
+    ],
+    "Fipronil_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_GAC_extreme_cases.csv"
+    ],
+    "Fipronil_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Iron_Filings_extreme_cases.csv"
+    ],
+    "Fipronil_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Wood_Chip_extreme_cases.csv"
+    ],
+    "Fipronil_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fipronil_Zeolite_extreme_cases.csv"
+    ],
+    "Fluoranthene_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Base_extreme_cases.csv"
+    ],
+    "Fluoranthene_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Biochar_extreme_cases.csv"
+    ],
+    "Fluoranthene_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_GAC_extreme_cases.csv"
+    ],
+    "Fluoranthene_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Iron_Filings_extreme_cases.csv"
+    ],
+    "Fluoranthene_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Wood_Chip_extreme_cases.csv"
+    ],
+    "Fluoranthene_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Fluoranthene_Zeolite_extreme_cases.csv"
+    ],
+    "Lead_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Base_extreme_cases.csv"
+    ],
+    "Lead_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Biochar_extreme_cases.csv"
+    ],
+    "Lead_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_GAC_extreme_cases.csv"
+    ],
+    "Lead_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Iron_Filings_extreme_cases.csv"
+    ],
+    "Lead_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Wood_Chip_extreme_cases.csv"
+    ],
+    "Lead_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Lead_Zeolite_extreme_cases.csv"
+    ],
+    "Nickel_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Base_extreme_cases.csv"
+    ],
+    "Nickel_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Biochar_extreme_cases.csv"
+    ],
+    "Nickel_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_GAC_extreme_cases.csv"
+    ],
+    "Nickel_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Iron_Filings_extreme_cases.csv"
+    ],
+    "Nickel_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Wood_Chip_extreme_cases.csv"
+    ],
+    "Nickel_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Nickel_Zeolite_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Base_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Biochar_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_GAC_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Iron_Filings_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Wood_Chip_extreme_cases.csv"
+    ],
+    "Pentachlorophenol_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pentachlorophenol_Zeolite_extreme_cases.csv"
+    ],
+    "Pyrene_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Base_extreme_cases.csv"
+    ],
+    "Pyrene_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Biochar_extreme_cases.csv"
+    ],
+    "Pyrene_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_GAC_extreme_cases.csv"
+    ],
+    "Pyrene_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Iron_Filings_extreme_cases.csv"
+    ],
+    "Pyrene_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Wood_Chip_extreme_cases.csv"
+    ],
+    "Pyrene_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Pyrene_Zeolite_extreme_cases.csv"
+    ],
+    "SRP_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Base_extreme_cases.csv"
+    ],
+    "SRP_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Biochar_extreme_cases.csv"
+    ],
+    "SRP_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_GAC_extreme_cases.csv"
+    ],
+    "SRP_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Iron_Filings_extreme_cases.csv"
+    ],
+    "SRP_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Wood_Chip_extreme_cases.csv"
+    ],
+    "SRP_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/SRP_Zeolite_extreme_cases.csv"
+    ],
+    "TCPP_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Base_extreme_cases.csv"
+    ],
+    "TCPP_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Biochar_extreme_cases.csv"
+    ],
+    "TCPP_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_GAC_extreme_cases.csv"
+    ],
+    "TCPP_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Iron_Filings_extreme_cases.csv"
+    ],
+    "TCPP_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Wood_Chip_extreme_cases.csv"
+    ],
+    "TCPP_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/TCPP_Zeolite_extreme_cases.csv"
+    ],
+    "Zinc_Base": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Base_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Base_extreme_cases.csv"
+    ],
+    "Zinc_Biochar": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Biochar_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Biochar_extreme_cases.csv"
+    ],
+    "Zinc_GAC": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_GAC_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_GAC_extreme_cases.csv"
+    ],
+    "Zinc_Iron Filings": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Iron_Filings_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Iron_Filings_extreme_cases.csv"
+    ],
+    "Zinc_Wood Chip": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Wood_Chip_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Wood_Chip_extreme_cases.csv"
+    ],
+    "Zinc_Zeolite": [
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Zeolite_lhs_n50.csv",
+      "tools/sensitivity/test_matrices/comprehensive/Zinc_Zeolite_extreme_cases.csv"
+    ]
+  }
+}

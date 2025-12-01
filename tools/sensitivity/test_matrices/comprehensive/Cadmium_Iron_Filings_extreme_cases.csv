@@ -1,0 +1,12 @@
+case_id,case_name,Kd,alfak,halfbio,Kvol,contaminant,media
+0,baseline_median,98.017,4.9999999999999996e-06,10000000004.0,0.0,Cadmium,Iron Filings
+1,all_minimum,80.90604593616486,4e-06,5000000002.0,0.0,Cadmium,Iron Filings
+2,all_maximum,115.12795406383513,5.999999999999999e-06,15000000006.0,0.0,Cadmium,Iron Filings
+3,Kd_minimum,80.90604593616486,4.9999999999999996e-06,10000000004.0,0.0,Cadmium,Iron Filings
+4,alfak_minimum,98.017,4e-06,10000000004.0,0.0,Cadmium,Iron Filings
+5,halfbio_minimum,98.017,4.9999999999999996e-06,5000000002.0,0.0,Cadmium,Iron Filings
+6,Kvol_minimum,98.017,4.9999999999999996e-06,10000000004.0,0.0,Cadmium,Iron Filings
+7,Kd_maximum,115.12795406383513,4.9999999999999996e-06,10000000004.0,0.0,Cadmium,Iron Filings
+8,alfak_maximum,98.017,5.999999999999999e-06,10000000004.0,0.0,Cadmium,Iron Filings
+9,halfbio_maximum,98.017,4.9999999999999996e-06,15000000006.0,0.0,Cadmium,Iron Filings
+10,Kvol_maximum,98.017,4.9999999999999996e-06,10000000004.0,0.0,Cadmium,Iron Filings

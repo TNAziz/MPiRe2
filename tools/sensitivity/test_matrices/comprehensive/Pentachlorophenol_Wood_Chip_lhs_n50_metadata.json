@@ -1,0 +1,7 @@
+{
+  "contaminant": "Pentachlorophenol",
+  "media": "Wood Chip",
+  "sampling_method": "Latin Hypercube",
+  "n_samples": 50,
+  "generated_at": "2025-12-01T21:10:24.194764"
+}

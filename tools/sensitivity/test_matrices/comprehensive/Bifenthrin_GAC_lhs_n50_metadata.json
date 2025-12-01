@@ -1,0 +1,7 @@
+{
+  "contaminant": "Bifenthrin",
+  "media": "GAC",
+  "sampling_method": "Latin Hypercube",
+  "n_samples": 50,
+  "generated_at": "2025-12-01T21:10:23.720442"
+}
