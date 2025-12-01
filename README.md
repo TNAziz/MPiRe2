@@ -13,7 +13,7 @@ MPiRe2 simulates hydraulic and pollutant fate processes in bioretention cells, i
 - **Fate**: Biodegradation, volatilization
 - **Mass tracking**: Comprehensive mass balance with closure-based accounting
 
-**Current Configuration**: 280 m² bioretention cell, 73-day simulation (2018 storm data)
+**Current Configuration**: 280 m² bioretention cell, 365-day simulation (2018 storm data, dt=100s)
 
 ## Quick Start
 
@@ -26,6 +26,12 @@ python3 core/transport.py
 
 # Results saved to outputs/
 ```
+
+### Key Configuration
+- **Cell size**: 280 m²
+- **Timestep**: 100 seconds (adjustable in geom.txt)
+- **Duration**: 365 days (315,355 timesteps)
+- **Storm data**: 2018 field measurements
 
 ### Run Validation Test
 
@@ -104,7 +110,11 @@ MPiRe2/
 │   ├── inputs/             # Model input files (design, geom, contam, etc.)
 │   └── parameters/         # Parameter databases (17 contaminants, 6 media)
 │
-├── outputs/                # Simulation outputs (gitignored)
+├── outputs/                # Simulation outputs (gitignored, except comparison reports)
+│   ├── MASS_BALANCE_COMPARISON.md       # Original vs Updated model comparison
+│   ├── TECHNICAL_CODE_COMPARISON.md     # Code-level analysis (42.82% vs 0.0002%)
+│   └── CLOSURE_METHOD_VALIDATION.md     # Validation of closure-based tracking
+│
 ├── figures/                # Generated visualizations
 ├── legacy/                 # Deprecated debug/investigation scripts
 │
@@ -113,6 +123,13 @@ MPiRe2/
 │   ├── inputs_original/    # Original input parameters
 │   ├── README.md           # Baseline documentation
 │   └── CHANGES_FROM_BASELINE.md  # Detailed list of improvements
+│
+├── Original Model from Leah/  # Leah's Excel-based model (Jan 2025) for validation
+│   ├── Degradation_v012725.py      # Pollutant transport & fate
+│   ├── Hydraulics_v042924.py       # 3-zone hydraulic model
+│   ├── MPiRe BRC Wrap_v012725.py   # Main wrapper (20-year simulations)
+│   ├── Nutrient_v012525.py         # Nutrient cycling module
+│   └── test_single_case.py         # Single-case comparison script
 │
 ├── project_paths.py        # Centralized path management
 ├── requirements.txt        # Python dependencies
@@ -141,10 +158,10 @@ Each folder contains its own README with detailed documentation.
 - Monte Carlo uncertainty quantification
 - Latin Hypercube Sampling support
 
-### Validated Performance (280 m² cell)
-- **Mobile pollutants** (NO3): 3.8% removal, ~2% overflow
-- **Metals** (Copper, Lead): 97-98% removal, ~2% overflow
-- **Mass balance errors**: All < 0.01%
+### Validated Performance (280 m² cell, 365-day simulation)
+- **Mobile pollutants** (NO3): 93.7% removal, ~1.4% overflow
+- **Metals** (Copper, Lead): 86-99% removal, ~12% overflow
+- **Mass balance errors**: All < 0.01% (closure-based tracking)
 
 ## Documentation
 
@@ -183,8 +200,8 @@ Each folder contains its own README with detailed documentation.
 ### Current Configuration (data/inputs/)
 - **Cell size**: 280 m²
 - **Filter depth**: 0.457 m
-- **Time step**: dt = 20 seconds
-- **Simulation**: 73 days (315,355 timesteps)
+- **Time step**: dt = 100 seconds
+- **Simulation**: 365 days (315,355 timesteps)
 
 ### Parameter Database (data/parameters/)
 - **17 contaminants**: Nickel, Atrazine, Copper, Lead, Pyrene, etc.
@@ -247,28 +264,71 @@ params = sample_pollutant_parameters('Copper', 'Base', n_samples=1000)
 # Run simulations with each parameter set
 ```
 
-## Model Evolution
+## Model Evolution & Validation
 
-This repository preserves the original baseline model for comparison:
+This repository preserves original models for comparison and validation:
+
+### Baseline Comparison (baseline_original/)
 - **`baseline_original/`** - Original model (13 m² cell, pre-improvements)
-- **`CHANGES_FROM_BASELINE.md`** - Detailed list of improvements
+- **Key improvements**: Cell sizing (13→280 m²), mass balance (<0.01% error), testing suite
+- See [baseline_original/README.md](baseline_original/README.md) for details
 
-See [baseline_original/README.md](baseline_original/README.md) for original configuration and performance.
+### Original Model Validation (Original Model from Leah/)
+**Direct comparison with Leah's January 2025 Excel-based implementation**
 
-**Key improvements documented**:
-- Cell sizing correction: 13 m² → 280 m² (21× increase)
-- Mass balance framework: <0.01% error (was 0-55%)
-- Removal efficiency: 20% → 97-98% for metals (393% increase)
-- Repository organization: Professional structure
-- Testing infrastructure: Comprehensive quality assurance
+**Configuration**: Both models tested at 280 m², Copper (Kd=200 L/kg), 365 days
+
+| Metric | Original Model | Updated Model | Improvement |
+|--------|---------------|---------------|-------------|
+| **Mass Balance Error** | 42.82% | 0.0002% | **214,000×** |
+| **Removal Efficiency** | 53.55% | 86.05% | +61% |
+| **Numerical Stability** | 621 errors | 0 errors | Stable ✅ |
+
+**Root Cause**: Original uses concentration-based storage (underflows for high Kd), Updated uses closure-based cumulative tracking.
+
+**Detailed Reports**:
+- `outputs/MASS_BALANCE_COMPARISON.md` - Performance comparison
+- `outputs/TECHNICAL_CODE_COMPARISON.md` - Code-level analysis
+- `outputs/CLOSURE_METHOD_VALIDATION.md` - Methodology validation
+
+**Key Validation**: Closure-based tracking validated by:
+- Low-Kd agreement (Nitrate: 0.3% discrepancy)
+- Independent water balance (99.68% recovery)
+- Compartment-level mass balance (<0.01% each)
+- Tracer test (matches analytical solution)
+- Physical concentration profiles
 
 ## Version History
 
+- **v2.1** (2025-12): Validated against original model, confirmed 214,000× mass balance improvement
 - **v2.0** (2025-11): Reorganized structure, added mass balance framework, corrected cell sizing
 - **v1.x** (pre-2025-11): Original implementation (commit 29372aa)
 
 ---
 
+## Comparison & Validation Tools
+
+### Run Model Comparison
+```bash
+# Compare updated model across contaminant range
+python3 tools/comparison/run_parameter_sweep.py --quick      # 3 cases
+python3 tools/comparison/run_parameter_sweep.py --standard   # 9 cases
+
+# Compare configurations between models
+python3 tools/comparison/model_input_adapter.py
+
+# Single-case original model test
+python3 "Original Model from Leah/test_single_case.py"
+```
+
+### Key Findings
+- **Closure-based tracking**: Prevents mass loss from concentration underflow
+- **Original model limitation**: Unsuitable for Kd > 10 L/kg (metals, PAHs)
+- **Updated model validated**: <0.01% error across Kd = 0.5 to 20,000 L/kg
+- **Input data verified**: Both models use identical hydrographs, PET data
+
+---
+
 **Model**: MPiRe2 Bioretention Cell
-**Configuration**: 280 m² cell, dt=20s, 73-day simulation
-**Last Updated**: 2025-11-19
+**Configuration**: 280 m² cell, dt=100s, 365-day simulation
+**Last Updated**: 2025-12-01
