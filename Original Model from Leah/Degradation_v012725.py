@@ -4,6 +4,9 @@ Created on Sat May 30 11:22:10 2014
 
 @author: Anja
 """
+import numpy
+import numpy as np  # Keep for compatibility
+
 #==============================================================================
 #       General function to set all values in a list or dict
 #==============================================================================
@@ -66,7 +69,7 @@ def delta_cent_i1_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, alfa, hs
     cf_mid = cf[i]
     cf_back = cf[i]
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i+1]-q[i])/(2*dz)*(cf[i+1]-cf[i])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -77,7 +80,7 @@ def delta_cent_i2ton_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, alfa,
     cf_mid = cf[i]
     cf_back = cf[i-1]
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i+1]-q[i-1])/(2*dz)*(cf[i+1]-cf[i-1])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -87,7 +90,7 @@ def delta_cent_i1_t1_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, alfa,
     cf_mid = cf[i]
     cf_back = cf[i]
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i+1]-q[i])/(2*dz)*(cf[i+1]-cf[i])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -98,7 +101,7 @@ def delta_cent_i2ton_t1_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, al
     cf_mid = cf[i]
     cf_back = cf[i-1]
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i+1]-q[i-1])/(2*dz)*(cf[i+1]-cf[i-1])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -111,7 +114,7 @@ def delta_cent_in_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, alfa, hs
     else:
         cf_for = cS
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*(tau*Dm + alfa*q[i]-dz/2*q[i]+dt/2*q[i]**2)*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i]-q[i-1])/(2*dz)*(cf_for-cf[i-1])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -124,7 +127,7 @@ def delta_cent_in_t1_1(t, ro, fe, Kd, np, i, nf, s, cp, cf, cS, dt, dz, q, alfa,
     else:
         cf_for = cS
 
-    delta = np.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*q[i]*(alfa-dz/2+dt/2*q[i])*((cf_for-2*cf_mid+cf_back)/dz**2)
+    delta = numpy.float64(-nf*cf[i]*(s[t]-s[t-1])/dt+s[t-1]*nf*q[i]*(alfa-dz/2+dt/2*q[i])*((cf_for-2*cf_mid+cf_back)/dz**2)
                 +s[t-1]*nf*(alfa-dz/2+q[i]*dt)*(q[i]-q[i-1])/(2*dz)*(cf_for-cf[i-1])/(2*dz)-q[i]*(cf[i]-cf[i-1])/(dz)-cf[i]*(q[i]-q[i-1])/(dz))
 
     return delta
@@ -137,7 +140,7 @@ def fcS(t, np, nsz, hsz, Asz, Dsz, cS, dt, ro, fe, Kd, cfn, Qfs, Qhc, Qpipe, Qin
     V_l_t = nsz*hsz[t]*Asz*1000
     V_s = Dsz*Asz*1000 #L
     if hsz[t-1] > 0.0:
-        concSZ = np.float64(cS + dt/(nsz*Asz*hsz[t-1]+ro*Asz*fe*Kd*hsz[t-1])*(-(hsz[t]-hsz[t-1])/dt*(nsz*Asz*cS)-Asz*hsz[t-1]*alfak*ro*(sekS_tminus1-skS_tminus1)
+        concSZ = numpy.float64(cS + dt/(nsz*Asz*hsz[t-1]+ro*Asz*fe*Kd*hsz[t-1])*(-(hsz[t]-hsz[t-1])/dt*(nsz*Asz*cS)-Asz*hsz[t-1]*alfak*ro*(sekS_tminus1-skS_tminus1)
                             +cfn*Qfs-cS*(Qhc+Qpipe+Qinfsz)-Bio*cS*hsz[t-1]*Asz*nsz))
         delta_seS = fe*Kd*(concSZ-cS)*ro*V_s
         delta_skS = dt*alfak*(sekS_tminus1-skS_tminus1)*ro*hsz[t-1]*Asz*1000 #mg
@@ -169,7 +172,7 @@ def fcS(t, np, nsz, hsz, Asz, Dsz, cS, dt, ro, fe, Kd, cfn, Qfs, Qhc, Qpipe, Qin
                     else: #mass_error < biodeg
                         biodeg = biodeg - mass_error
                     
-            concSZ = np.float64(cS + dt/((nsz*Asz*hsz[t-1]+ro*Asz*fe*Kd*hsz[t-1])*1000)*(-(hsz[t]-hsz[t-1])/dt*(nsz*Asz*cS)*1000
+            concSZ = numpy.float64(cS + dt/((nsz*Asz*hsz[t-1]+ro*Asz*fe*Kd*hsz[t-1])*1000)*(-(hsz[t]-hsz[t-1])/dt*(nsz*Asz*cS)*1000
                                 +cfn*Qfs*1000-cS*(Qhc+Qpipe+Qinfsz)*1000-biodeg/dt-delta_skS/dt))
             delta_seS = fe*Kd*(concSZ-cS)*ro*V_s
         else:
@@ -288,7 +291,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
 # this speeds up calculations substantially and makes minimal impact on out values
 #==============================================================================
     CUTT1=max(Qfs)
-    CUTT=10**((np.log10(CUTT1/Abott))-3)
+    CUTT=10**((numpy.log10(CUTT1/Abott))-3)
     
     #set up array structures for degradation model
     sekList = []
@@ -324,7 +327,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
         cpond = 0.0
     else:
         cpond = cpBack
-    cp.append(np.float64(cpond))
+    cp.append(numpy.float64(cpond))
     
     #FILTER
     sek = []
@@ -339,18 +342,18 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
     for i in range(n+1): #where i=0 is pond-filter interface and i=n is filter-SZ interface
         # getting transport data values    
         q = transport(i,n,Qpf[t],Qfs[t],Qet[t],Qhc[t],CUTT,Abott,nf,s[t],alfa,dz,fe,Kd,ro)  
-        qL.append(np.float64(q))
+        qL.append(numpy.float64(q))
 
         if i > 0:
-            sek.append(np.float64((1-fe)*Kd*cftemp[i]))
-            se.append(np.float64(setemp[i]))
-            sk.append(np.float64(sktemp[i]))
+            sek.append(numpy.float64((1-fe)*Kd*cftemp[i]))
+            se.append(numpy.float64(setemp[i]))
+            sk.append(numpy.float64(sktemp[i]))
 
         else:
             sek.append(0.0)
             se.append(0.0)
             sk.append(0.0)
-        cf.append(np.float64(cftemp[i]))
+        cf.append(numpy.float64(cftemp[i]))
         Uptake_value = 0.0
         delta_sk_set.append(0.0)
         delta_se_set.append(0.0)
@@ -361,8 +364,8 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
     else:
         cS.append(cBack)
     sKS.append(skBack)
-    sekS.append(np.float64((1-fe)*Kd*cS[t]))
-    seS.append(np.float64(fe*Kd*cS[t]))
+    sekS.append(numpy.float64((1-fe)*Kd*cS[t]))
+    seS.append(numpy.float64(fe*Kd*cS[t]))
     bioSZ = 0.0
             
     sekList.append(sek)
@@ -405,7 +408,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
         cpond, Vol_value = fcp(t, Ap, cp, hp, dt, cin, Qin, Qpf, Qover, Qinfp, Kvol)
     if cpond <= 0.0:
         cpond = 0.0
-    cp.append(np.float64(cpond))
+    cp.append(numpy.float64(cpond))
     Vol.append(Vol_value*Ap*hp[t]*1000) #mg
     
     #FILTER
@@ -421,7 +424,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
     for i in range(n+1): #where i=0 is pond-filter interface and i=n is filter-SZ interface
         # getting transport data values    
         q = transport(i,n,Qpf[t],Qfs[t],Qet[t],Qhc[t],CUTT,Abott,nf,s[t],alfa,dz,fe,Kd,ro)  
-        qL.append(np.float64(q))
+        qL.append(numpy.float64(q))
 
         fcn = delta_fcns1_t1[i]
         delta = fcn(t, ro, fe, Kd, np, i, nf, s, cp[t], cfList[t-1], cS[t-1], dt, dz, qList[t-1], alfa, hsz[t-1], hPipe, tau, Dm)
@@ -481,7 +484,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
 #  save filter concentration 
 #==============================================================================
                 
-        cf.append(np.float64(conc))
+        cf.append(numpy.float64(conc))
     #SUBMERGED ZONE
 
     concSZ, skS_value, seS_value, bioSZ, delta_skS = fcS(t, np, nsz, hsz, Abott, Dsz, cS[t-1], dt, ro, fe, Kd, cfList[t-1][n], Qfs[t-1], Qhc[t-1], Qpipe[t-1], Qinfsz[t-1],
@@ -500,8 +503,8 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
     if concSZ < 0.0:
         concSZ = 0.0
     
-    cS.append(np.float64(concSZ))
-    sekS.append(np.float64((1-fe)*Kd*cS[t]))
+    cS.append(numpy.float64(concSZ))
+    sekS.append(numpy.float64((1-fe)*Kd*cS[t]))
     seS.append(seS_value)
     sKS.append(skS_value)
     sekList.append(sek)
@@ -548,7 +551,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
             cpond, Vol_value = fcp(t, Ap, cp, hp, dt, cin, Qin, Qpf, Qover, Qinfp, Kvol)
         if cpond <= 0.0:
             cpond = 0.0
-        cp.append(np.float64(cpond))
+        cp.append(numpy.float64(cpond))
         Vol.append(Vol_value*Ap*hp[t]*1000) #mg
     
 #==============================================================================
@@ -557,7 +560,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
         for i in range(n+1): #where i=0 is pond-filter interface and i=n is filter-SZ interface
         # getting transport data values    
             q = transport(i,n,Qpf[t],Qfs[t],Qet[t],Qhc[t],CUTT,Abott,nf,s[t],alfa,dz,fe,Kd,ro)  
-            qL.append(np.float64(q))
+            qL.append(numpy.float64(q))
         
                 
 #==============================================================================
@@ -629,7 +632,7 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
 #==============================================================================
             if conc < 0:
                 conc = 0.0
-            cf.append(np.float64(conc))
+            cf.append(numpy.float64(conc))
                 
 
 #==============================================================================
@@ -652,8 +655,8 @@ def run(contaminant,np,n,dt,dz,Abott,hPipe,Kd,Bio,fe,alfak,Kvol,Imax,Km,CPUmin,n
         if concSZ < 0.0:
             concSZ = 0.0
         
-        cS.append(np.float64(concSZ))
-        sekS.append(np.float64((1-fe)*Kd*cS[t]))
+        cS.append(numpy.float64(concSZ))
+        sekS.append(numpy.float64((1-fe)*Kd*cS[t]))
         seS.append(seS_value)
         sKS.append(skS_value)
         sekList.append(sek)
