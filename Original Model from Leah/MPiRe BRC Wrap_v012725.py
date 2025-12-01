@@ -7,11 +7,20 @@ Created on Wed Oct  4 12:03:38 2023
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
+import sys
+from pathlib import Path
+
+# Add original model folder to path for local imports
+original_model_dir = Path(__file__).parent
+sys.path.insert(0, str(original_model_dir))
+
 import Degradation_v012725 as Deg
 import Hydraulics_v042924 as Hydro
 import Nutrient_v012525 as Nut
 
-dir = "C:\\Users\\leahw\\Documents\\Graduate School\\Research\\MPiRe Testing\\Rerun 052725\\"
+# Use project root directory instead of hardcoded Windows path
+project_root = Path(__file__).parent.parent
+dir = str(project_root) + "/"
 #=============================================================================
 #               Defining Input Parameters
 #=============================================================================
