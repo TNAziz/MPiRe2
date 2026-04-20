@@ -1,0 +1,25 @@
+{
+  "database_version": "C:\\Users\\tnaziz\\Documents\\Co-Work\\PROJECTS\\MPiRe2\\data\\parameters\\parameter_database.csv",
+  "n_sets": 10,
+  "seed": 42,
+  "generation_date": "2026-04-06",
+  "contaminants": [
+    "Copper"
+  ],
+  "media_types": [
+    "Base"
+  ],
+  "total_rows": 10,
+  "parameters": [
+    "contaminant",
+    "media",
+    "realization",
+    "Dm",
+    "Kd",
+    "Kvol",
+    "alfak",
+    "cBack",
+    "halfbio",
+    "skBack"
+  ]
+}

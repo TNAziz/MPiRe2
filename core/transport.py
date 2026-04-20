@@ -103,10 +103,20 @@ with input_path('contam.txt').open('r') as thefileC:
 
 #==============================================================================
 # INPUT data are parameters
+# contam.txt format (9 lines, 0-indexed):
+#   [0] HalfBio  (days)    - biodegradation half-life
+#   [1] Kd       (L/kg)    - sorption partition coefficient
+#   [2] alfak    (1/s)     - kinetic sorption rate
+#   [3] cBack    (mg/L)    - dissolved background concentration
+#   [4] skBack   (mg/kg)   - sorbed background concentration
+#   [5] H'_c     (-)       - (unused, set to 0)
+#   [6] kL/kG    (-)       - (unused, set to 0)
+#   [7] K_Lgsur  (-)       - (unused, set to 0)
+#   [8] Kvol     (1/d)     - volatilization rate (converted to 1/s below)
 #==============================================================================
 HalfBio = contam[0]
 alfa = INPUT[12]
-Kvol = contam[8]
+Kvol = contam[8] / 86400.0  # convert 1/d (contam.txt) to 1/s (model internal)
 Kd1 = contam[1]
 ro = INPUT[0]
 fe1 = INPUT[1]

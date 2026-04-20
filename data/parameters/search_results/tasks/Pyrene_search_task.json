@@ -1,0 +1,21 @@
+{
+  "contaminant": "Pyrene",
+  "n_tasks": 23,
+  "parameters": [
+    "cBack",
+    "skBack",
+    "Kvol",
+    "halfbio"
+  ],
+  "media_types": [
+    "Base",
+    "Biochar",
+    "Iron Filings",
+    "GAC",
+    "Wood Chip",
+    "Zeolite"
+  ],
+  "prompt": "You are a research assistant performing a systematic literature search for\ntransport/fate parameters of **Pyrene** in bioretention (stormwater treatment) systems.\n\n## Your Task\n\nFor each parameter listed below, use WebSearch to find published values, then use\nWebFetch to read accessible pages and extract numerical parameter values.\n\n## Output Format\n\nFor EACH value you find, record it as a row in a CSV file at:\n`C:\\Users\\tnaziz\\Documents\\Co-Work\\PROJECTS\\MPiRe2\\data\\parameters\\search_results/Pyrene_results.csv`\n\nCSV columns: contaminant, media, parameter, value, units, media_reported, pH, temperature_C, method, source_title, source_url, year, relevance_score, excerpt, search_date\n\nRelevance scoring:\n- 5 = Exact match (same contaminant, same media type, bioretention context)\n- 4 = Same contaminant, analogous media (e.g., \"sandy soil\" for Base media)\n- 3 = Same contaminant, different media but relevant conditions\n- 2 = Related contaminant class, similar conditions\n- 1 = Tangential or uncertain relevance\n\n## Parameters to Search\n\n### Kvol\nMedia types needed: Base, Biochar, GAC, Iron Filings, Wood Chip, Zeolite\nCurrent values: {'Base': 0.0185184926679119, 'Biochar': 0.0185184926679119, 'GAC': 0.0185184926679119, 'Iron Filings': 0.0185184926679119, 'Wood Chip': 0.0185184926679119, 'Zeolite': 0.0185184926679119}\nSearch queries to try:\n  - \"Pyrene\" \"Henry's law constant\" OR \"volatilization rate\"\n  - \"Pyrene\" \"Henry constant\" dimensionless volatilization\n  - \"Pyrene\" air-water partition coefficient volatility\n  - \"Pyrene\" PubChem \"Henry's law\" OR \"vapor pressure\"\n\n### cBack\nMedia types needed: Base, Biochar, GAC, Iron Filings, Wood Chip, Zeolite\nCurrent values: {'Base': 0.0, 'Biochar': 0.0, 'GAC': 0.0, 'Iron Filings': 0.0, 'Wood Chip': 0.0, 'Zeolite': 0.0}\nSearch queries to try:\n  - \"Pyrene\" \"background concentration\" bioretention OR biofilter OR stormwater effluent\n  - \"Pyrene\" baseline concentration soil leachate\n\n### halfbio\nMedia types needed: Biochar, GAC, Iron Filings, Wood Chip, Zeolite\nCurrent values: {'Biochar': 229.5, 'GAC': 229.5, 'Iron Filings': 229.5, 'Wood Chip': 229.5, 'Zeolite': 229.5}\nSearch queries to try:\n  - \"Pyrene\" \"half-life\" OR \"biodegradation rate\" soil aerobic\n  - \"Pyrene\" \"first-order decay\" OR \"biodegradation half-life\" environment\n  - \"Pyrene\" biodegradation rate constant soil water\n  - site:epa.gov \"Pyrene\" biodegradation half-life\n\n### skBack\nMedia types needed: Base, Biochar, GAC, Iron Filings, Wood Chip, Zeolite\nCurrent values: {'Base': 0.0, 'Biochar': 0.0, 'GAC': 0.0, 'Iron Filings': 0.0, 'Wood Chip': 0.0, 'Zeolite': 0.0}\nSearch queries to try:\n  - \"Pyrene\" \"background\" OR \"native\" concentration soil mg/kg\n  - \"Pyrene\" soil background sorbed concentration\n\n## Important Notes\n\n- Focus on QUANTITATIVE values with units. Skip qualitative descriptions.\n- Record the experimental conditions (pH, temperature) when available.\n- Prefer peer-reviewed sources over grey literature.\n- For EPA databases, try to access ECOTOX (https://cfpub.epa.gov/ecotox/).\n- For physicochemical properties, check PubChem compound pages.\n- If a paper is behind a paywall, record the title, URL, and any values visible\n  in the abstract. Set relevance_score to 1 and note \"paywall\" in the excerpt.\n- Write results incrementally \u2014 don't wait until the end.\n",
+  "output_csv": "C:\\Users\\tnaziz\\Documents\\Co-Work\\PROJECTS\\MPiRe2\\data\\parameters\\search_results\\Pyrene_results.csv",
+  "generated_date": "2026-04-06"
+}

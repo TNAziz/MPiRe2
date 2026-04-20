@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MPiRe2 Parameter Database Entry",
+  "description": "Schema for validating rows in parameter_database.csv",
+  "type": "object",
+  "required": ["contaminant", "media", "parameter", "units", "avg", "review_status"],
+  "properties": {
+    "contaminant": {
+      "type": "string",
+      "enum": [
+        "Atrazine", "Benzo[a]pyrene", "Bifenthrin", "Cadmium", "Caffeine",
+        "Carbendazim", "Copper", "DEHP", "Fipronil", "Fluoranthene",
+        "Lead", "Nickel", "Pentachlorophenol", "Pyrene", "SRP", "TCPP", "Zinc"
+      ]
+    },
+    "media": {
+      "type": "string",
+      "enum": ["Base", "Biochar", "GAC", "Iron Filings", "Wood Chip", "Zeolite"]
+    },
+    "parameter": {
+      "type": "string",
+      "enum": ["CPUmin", "Dm", "Imax", "Kd", "Km", "Kvol", "alfak", "cBack", "halfbio", "skBack"]
+    },
+    "units": {
+      "type": "string",
+      "description": "Physical units for the parameter value"
+    },
+    "avg": {
+      "type": "number",
+      "description": "Average or best-estimate value"
+    },
+    "value_median": {
+      "type": ["number", "null"],
+      "description": "Median value (important for skewed/lognormal distributions)"
+    },
+    "param1": {
+      "type": ["number", "null"],
+      "description": "Distribution parameter 1: uniform=min, normal=mean, lognormal=ln(mean)"
+    },
+    "param2": {
+      "type": ["number", "null"],
+      "description": "Distribution parameter 2: uniform=max, normal=std, lognormal=ln(std)"
+    },
+    "distribution": {
+      "type": ["string", "null"],
+      "enum": ["uniform", "normal", "lognormal", "gamma", "weibull", null]
+    },
+    "cv": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Coefficient of variation (standardized uncertainty measure)"
+    },
+    "sample_size": {
+      "type": ["integer", "string", "null"],
+      "description": "Number of literature data points (integer or 'Ref')"
+    },
+    "reliability_score": {
+      "type": ["number", "null"],
+      "minimum": 1,
+      "maximum": 5,
+      "description": "1=direct measurement, 2=analogous measurement, 3=literature synthesis, 4=model estimation, 5=expert judgment"
+    },
+    "references": {
+      "type": ["string", "null"],
+      "description": "Citation(s) for the parameter value"
+    },
+    "ref_type": {
+      "type": ["string", "null"],
+      "enum": ["L", "R", "C", "E", "L, R", null],
+      "description": "L=literature, R=review, C=calculation, E=estimate"
+    },
+    "doi_list": {
+      "type": ["string", "null"],
+      "description": "Semicolon-separated DOIs for machine-parseable references"
+    },
+    "estimation_method": {
+      "type": ["string", "null"],
+      "description": "Method name if value was estimated (e.g., Wilke-Chang, KOCWIN MCI)"
+    },
+    "estimation_tool": {
+      "type": ["string", "null"],
+      "description": "Software name and version (e.g., EPI Suite v4.11)"
+    },
+    "date_added": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date when entry was first added"
+    },
+    "date_modified": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date of most recent modification"
+    },
+    "review_status": {
+      "type": "string",
+      "enum": ["original", "draft", "reviewed", "accepted"],
+      "description": "Workflow state: original=from v050825 Excel, draft=newly added/updated, reviewed=human-checked, accepted=publication-ready"
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

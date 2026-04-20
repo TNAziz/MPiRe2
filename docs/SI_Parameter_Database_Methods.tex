@@ -1,0 +1,523 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{siunitx}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{natbib}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{mathptmx}  % Times New Roman for text and math
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% Page setup
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{\small Supplemental Information: Parameter Database Methods}}
+\cfoot{S-\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Spacing
+\setlength{\headheight}{14pt}
+\addtolength{\topmargin}{-2pt}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% Table caption format
+\captionsetup[table]{labelfont=bf, labelsep=period, justification=justified, singlelinecheck=false, skip=4pt}
+
+% Custom column type for tables
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ──────────────────────────────────────────────────────────────────────
+% TITLE
+% ──────────────────────────────────────────────────────────────────────
+\begin{center}
+{\Large\bfseries Supplemental Information}\\[6pt]
+{\large\bfseries Parameter Database Construction for Monte Carlo Uncertainty Analysis\\of Bioretention Cell Contaminant Transport}
+\end{center}
+\vspace{12pt}
+
+% ══════════════════════════════════════════════════════════════════════
+\section*{S1. Database Structure and Scope}
+% ══════════════════════════════════════════════════════════════════════
+
+The MPiRe2 bioretention transport model simulates pollutant fate and transport through layered filter media under variable hydraulic loading. To support Monte Carlo (MC) uncertainty analysis, we constructed a structured parameter database covering 17~contaminants, 6~media types, and 10~transport/fate parameters, totaling 732~entries. Each entry stores a central value, a probability distribution with fitted parameters, provenance metadata, and a reliability score. The database is maintained as a version-controlled CSV with a JSON schema enforcing field types and allowed values.
+
+\subsection*{S1.1 Contaminants}
+
+The 17~contaminants span five classes relevant to urban stormwater: pesticides (Atrazine, Bifenthrin, Carbendazim, Fipronil, Pentachlorophenol), polycyclic aromatic hydrocarbons (Benzo[a]pyrene, Fluoranthene, Pyrene), plasticizers and flame retardants (DEHP, TCPP), stimulants (Caffeine), metals (Cadmium, Copper, Lead, Nickel, Zinc), and nutrients (soluble reactive phosphorus, SRP). This suite captures a representative range of hydrophobicity, charge, degradability, and sorption behavior encountered in bioretention design.
+
+\subsection*{S1.2 Media types}
+
+Six media types represent common bioretention configurations: Base (standard bioretention sand/loamy sand), Biochar (pyrolyzed biomass amendment), Granular Activated Carbon (GAC), Iron Filings (zero-valent iron for metal removal), Wood Chip (carbon source for denitrification), and Zeolite (clinoptilolite for ammonium exchange). Each contaminant-media combination carries the full set of 10~parameters.
+
+\subsection*{S1.3 Parameters}
+
+The 10~parameters and their database units are: sorption partition coefficient $K_d$ (\si{L/kg}); biodegradation half-life $t_{1/2,\text{bio}}$ (\si{d}); kinetic sorption rate coefficient $\alpha_k$ (\si{s^{-1}}); volatilization rate $K_\text{vol}$ (\si{d^{-1}}); molecular diffusion coefficient $D_m$ (\si{m^2.s^{-1}}); dissolved background concentration $c_\text{Back}$ (\si{mg/L}); sorbed background concentration $s_{k,\text{Back}}$ (\si{mg/kg}); and three plant uptake parameters for SRP only ($\mathit{CPU}_\text{min}$, $I_\text{max}$, $K_m$). The transport model converts units internally where needed: $t_{1/2,\text{bio}}$ is converted from days to a first-order decay rate in \si{s^{-1}} via $k_\text{bio} = \ln(2)/(t_{1/2,\text{bio}} \times 86\,400)$. All other parameters enter the model equations directly in their database units.
+
+\subsection*{S1.4 Provenance and reliability tracking}
+
+Each database entry records: the estimation method and tool used, date added and last modified, review status (original, draft, reviewed, or accepted), literature references with DOIs, and a five-tier reliability score:
+\begin{enumerate}[nosep, leftmargin=2em]
+  \item Direct measurement in bioretention media
+  \item Analogous measurement (same contaminant, similar media)
+  \item Literature synthesis (multiple independent sources combined)
+  \item Model estimation (empirical correlation or QSAR)
+  \item Expert judgment or undocumented estimate
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{S2. Molecular Diffusion Coefficient Estimation}
+% ══════════════════════════════════════════════════════════════════════
+
+Molecular diffusion coefficients ($D_m$) govern diffusive transport rates and appear in the Schmidt number used to estimate mass-transfer coefficients (Section~S5). We estimated $D_m$ for all 17~contaminants using published ionic diffusion data for metals and the Wilke-Chang correlation for organics.
+
+\subsection*{S2.1 Ionic diffusion coefficients (metals and SRP)}
+
+For the five metals and SRP, we adopted published infinite-dilution ionic diffusion coefficients at \SI{25}{\degreeCelsius} from \citet{Li1974} (Table~S1). These values represent the dominant dissolved species under circumneutral pH conditions typical of bioretention influent.
+
+\begin{table}[h]
+\caption{Table S1. Ionic diffusion coefficients at \SI{25}{\degreeCelsius} in water \citep{Li1974}.}
+\centering
+\begin{tabular}{llS[table-format=1.2e-1]}
+\toprule
+\textbf{Ion} & \textbf{Contaminant} & {\textbf{$D_m$ (\si{m^2/s})}} \\
+\midrule
+Cd\textsuperscript{2+}   & Cadmium & 7.17e-10 \\
+Cu\textsuperscript{2+}   & Copper  & 7.33e-10 \\
+Pb\textsuperscript{2+}   & Lead    & 9.45e-10 \\
+Ni\textsuperscript{2+}   & Nickel  & 6.79e-10 \\
+Zn\textsuperscript{2+}   & Zinc    & 7.03e-10 \\
+HPO\textsubscript{4}\textsuperscript{2$-$} & SRP & 8.46e-10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{S2.2 Wilke-Chang equation (organic contaminants)}
+
+For the 11~organic contaminants, we estimated $D_m$ using the Wilke-Chang correlation \citep{Wilke1955}:
+%
+\begin{equation}
+D_{AB} = \frac{7.4 \times 10^{-8}\, (\varphi\, M_B)^{0.5}\, T}{\mu\, V_A^{\,0.6}}
+\tag{S1}
+\end{equation}
+%
+where $D_{AB}$ is the diffusion coefficient of solute~A in solvent~B (\si{cm^2/s}), $\varphi$ is the solvent association factor (2.6 for water), $M_B$ is the molecular weight of the solvent (\SI{18.015}{g/mol} for water), $T$ is absolute temperature (\SI{298.15}{K}), $\mu$ is solvent dynamic viscosity (\SI{0.8904}{cP} at \SI{25}{\degreeCelsius}), and $V_A$ is the LeBas molar volume of the solute (\si{cm^3/mol}). Results were converted to \si{m^2/s} by multiplying by $10^{-4}$. Molecular weights were obtained from PubChem; LeBas molar volumes were computed by the additive group contribution method \citep{Poling2001}.
+
+\begin{table}[h]
+\caption{Table S2. Organic contaminant properties and estimated molecular diffusion coefficients.}
+\centering
+\begin{tabular}{lS[table-format=3.1]S[table-format=3.1]S[table-format=1.2e-1]}
+\toprule
+\textbf{Contaminant} & {\textbf{MW (g/mol)}} & {\textbf{LeBas $V_A$ (cm\textsuperscript{3}/mol)}} & {\textbf{$D_m$ (m\textsuperscript{2}/s)}} \\
+\midrule
+Atrazine          & 215.7 & 212.6 & 6.81e-10 \\
+Benzo[a]pyrene    & 252.3 & 219.0 & 6.65e-10 \\
+Bifenthrin        & 422.9 & 415.4 & 4.27e-10 \\
+Caffeine          & 194.2 & 168.4 & 8.03e-10 \\
+Carbendazim       & 191.2 & 171.6 & 7.93e-10 \\
+DEHP              & 390.6 & 428.8 & 4.14e-10 \\
+Fipronil          & 437.1 & 282.4 & 5.42e-10 \\
+Fluoranthene      & 202.3 & 183.6 & 7.49e-10 \\
+Pentachlorophenol & 266.3 & 175.4 & 7.79e-10 \\
+Pyrene            & 202.3 & 183.6 & 7.49e-10 \\
+TCPP              & 327.6 & 304.2 & 5.15e-10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We assigned each $D_m$ value a uniform distribution spanning $\pm$20\% of the point estimate, yielding a CV of 0.115. This range captures the reported accuracy of the Wilke-Chang method for organic solutes in water \citep{Poling2001}. All $D_m$ entries received reliability score~4 (model estimation). Because $D_m$ is an intrinsic solute-solvent property, the same value applies across all six media for a given contaminant.
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{S3. Literature Search and Value Extraction}
+% ══════════════════════════════════════════════════════════════════════
+
+We conducted a systematic search of the peer-reviewed literature and open-access databases to populate $K_d$, $t_{1/2,\text{bio}}$, $K_\text{vol}$, and $\alpha_k$ entries with empirical values and probability distributions.
+
+\subsection*{S3.1 Search protocol}
+
+We executed structured queries for each contaminant-parameter combination across Google Scholar, EPA ECOTOX, PubChem, and ATSDR toxicological profiles. Queries were constructed from parameter-specific templates that progressively broadened the search scope. For example, $K_d$ queries followed the form: ``[contaminant] partition coefficient OR Kd OR sorption coefficient [media] bioretention OR biofilter OR stormwater,'' broadening to ``soil OR sediment'' when bioretention-specific data were unavailable. Contaminant synonyms (e.g., ``benzo(a)pyrene'' for Benzo[a]pyrene, ``orthophosphate'' for SRP) and media synonyms (e.g., ``sandy soil'' and ``loamy sand'' for Base media) expanded coverage.
+
+Each candidate value received a relevance score from 1 to 5: (5)~exact contaminant-media match in a bioretention or biofilter study; (4)~same contaminant in analogous media; (3)~same contaminant class in a relevant environmental context; (2)~related compound or dissimilar media; (1)~tangentially related. Only values scoring~3 or above were retained for distribution fitting. The search yielded 723~candidate values from over 200~unique sources, of which approximately 620 passed the relevance threshold.
+
+\subsection*{S3.2 Media mapping}
+
+Literature-reported media types were mapped to the six database categories using a controlled vocabulary. ``Sand,'' ``sandy soil,'' ``loamy sand,'' ``sandy loam,'' ``loam,'' ``bioretention soil,'' ``bioretention media,'' and ``filter media'' all mapped to Base. ``Clinoptilolite'' and ``natural zeolite'' mapped to Zeolite. ``Zero-valent iron'' and ``ZVI'' mapped to Iron Filings. Unmapped media types were assigned to Base when they described generic soil or stormwater conditions.
+
+\subsection*{S3.3 Unit normalization}
+
+All extracted values were converted to database-standard units before aggregation. Key conversion factors included: $K_d$ (\si{mL/g} $\to$ \si{L/kg}, factor~1.0; \si{L/g} $\to$ \si{L/kg}, factor~1000); $t_{1/2,\text{bio}}$ (hours $\to$ days, factor~1/24; weeks $\to$ days, factor~7); $\alpha_k$ (\si{min^{-1}} $\to$ \si{s^{-1}}, factor~1/60; \si{h^{-1}} $\to$ \si{s^{-1}}, factor~1/3600); $c_\text{Back}$ (\si{\micro g/L} $\to$ \si{mg/L}, factor~0.001; \si{ng/L} $\to$ \si{mg/L}, factor~$10^{-6}$). Negative values for strictly non-negative parameters were rejected.
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{S4. Distribution Fitting}
+% ══════════════════════════════════════════════════════════════════════
+
+We assigned probability distributions to each parameter entry using a decision tree governed by sample size~$n$ (the number of independent literature values for a given contaminant-media-parameter combination). Environmental fate parameters such as $K_d$ and $t_{1/2,\text{bio}}$ are commonly lognormally distributed because they arise from multiplicative processes (successive random dilutions, heterogeneous reaction environments) that produce right-skewed, strictly positive values spanning orders of magnitude \citep{Ott1990, Limpert2001, Gilbert1987}. We adopted lognormal as the default distribution for all parameters except where the data supported a different shape.
+
+\subsection*{S4.1 Decision tree}
+
+\begin{table}[h]
+\caption{Table S3. Distribution fitting decision tree.}
+\centering
+\begin{tabular}{L{2.2cm}L{5.5cm}L{6.5cm}}
+\toprule
+\textbf{Sample size} & \textbf{Distribution method} & \textbf{Rationale} \\
+\midrule
+$n \geq 10$ & Fit lognormal and normal by MLE; select by AIC \citep{Burnham2002} & Sufficient data to discriminate distribution shape \\[4pt]
+$3 \leq n < 10$ & Lognormal by MLE; bootstrap 95\% CIs (1000 resamples) & Lognormal preferred for parameters spanning orders of magnitude \citep{Ott1990}; bootstrap addresses small-sample uncertainty \\[4pt]
+$n = 2$ & Uniform(min, max) & Two observations define only bounds; the uniform distribution maximizes entropy (i.e., encodes no assumptions about shape) on a bounded interval \citep{Jaynes1957} \\[4pt]
+$n = 1$ & Lognormal with class-average CV & Single observation anchors the mean; class-level variability from well-characterized entries provides spread \citep{EPA1997} \\[4pt]
+$n = 0$ & Proxy from Base media with doubled CV & No direct data; inflated uncertainty reflects the transfer assumption \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{S4.2 Lognormal parameterization}
+
+For lognormal distributions, param1\,=\,$\mu_{\ln}$ (mean of the natural logarithm) and param2\,=\,$\sigma_{\ln}$ (standard deviation of the natural logarithm). When constructed from a point estimate and coefficient of variation (CV):
+%
+\begin{equation}
+\sigma_{\ln}^2 = \ln\!\left(1 + \text{CV}^2\right)
+\tag{S2}
+\end{equation}
+%
+\begin{equation}
+\mu_{\ln} = \ln(\bar{x}) - \frac{\sigma_{\ln}^2}{2}
+\tag{S3}
+\end{equation}
+%
+where $\bar{x}$ is the arithmetic mean (or the single observed value when $n = 1$).
+
+\subsection*{S4.3 Class-average coefficients of variation}
+
+For $n = 1$ entries, we computed class-average CVs from well-characterized entries ($n \geq 5$) within each parameter class (Table~S4). These CVs reflect the inherent variability observed across the database for each parameter type.
+
+\begin{table}[h]
+\caption{Table S4. Class-average coefficients of variation for single-observation entries.}
+\centering
+\begin{tabular}{lcp{7.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{CV} & \textbf{Basis} \\
+\midrule
+$K_d$                   & 0.6  & Moderate variability across soil types and organic carbon content \\
+$t_{1/2,\text{bio}}$    & 1.0  & Wide variability with redox conditions, temperature, and microbial community \\
+$\alpha_k$              & 0.7  & Dependent on both media properties and solute characteristics \\
+$K_\text{vol}$          & 0.4  & Governed by Henry's law; moderate temperature dependence \\
+$D_m$                   & 0.15 & Well-constrained physical property \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{S4.4 Model selection ($n \geq 10$)}
+
+For entries with $n \geq 10$, we fit both normal and lognormal distributions by maximum likelihood estimation (MLE) and selected the model with the lower Akaike Information Criterion \citep[AIC;][]{Akaike1974}:
+%
+\begin{equation}
+\text{AIC} = 2k - 2\ln\!\left(\hat{L}\right)
+\tag{S4}
+\end{equation}
+%
+where $k = 2$ (number of estimated parameters for both distributions) and $\hat{L}$ is the maximized likelihood. We verified goodness-of-fit with the Kolmogorov-Smirnov test at $\alpha = 0.05$.
+
+\subsection*{S4.5 Proxy values for specialty media}
+
+When no literature values were available for a specialty media (Biochar, GAC, Iron Filings, Wood Chip, or Zeolite) but Base media values existed, we assigned the Base distribution parameters with doubled CV (and correspondingly doubled $\sigma_{\ln}$ for lognormal distributions). These entries received reliability score~5 and a note identifying them as proxy values. This approach preserves the central tendency from the best available data while inflating the spread to acknowledge the transfer assumption.
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{S5. Kinetic Sorption Rate Estimation}
+% ══════════════════════════════════════════════════════════════════════
+
+The kinetic sorption rate coefficient $\alpha_k$ was the weakest-constrained parameter in the database, with only 25 relevant literature values from the initial search. We implemented a combined estimation strategy with three components: (a)~direct extraction of literature-reported rate constants, (b)~a mechanistic upper-bound estimate from film mass-transfer theory, and (c)~a comparison framework to flag discrepancies.
+
+\subsection*{S5.1 Literature value extraction}
+
+We extracted $\alpha_k$ values from literature search excerpts using two approaches.
+
+\textit{Pseudo-first-order (PFO) re-extraction.}\quad When sources reported a pseudo-first-order rate constant $k_1$ from batch kinetic experiments, we converted directly:
+%
+\begin{equation}
+\alpha_k = \frac{k_1}{\tau_\text{unit}}
+\tag{S5}
+\end{equation}
+%
+where $\tau_\text{unit}$ is the unit conversion factor (60 for $k_1$ in \si{min^{-1}}, 3600 for \si{h^{-1}}, 86\,400 for \si{d^{-1}}).
+
+\textit{Equilibrium-time inversion.}\quad When sources reported only the time to reach sorption equilibrium ($t_\text{eq}$), we estimated $\alpha_k$ by inverting the first-order approach to equilibrium:
+%
+\begin{equation}
+\alpha_k = \frac{-\ln(1 - f)}{t_\text{eq}}
+\tag{S6}
+\end{equation}
+%
+where $f$ is the fractional approach to equilibrium. Standard batch sorption protocols \citep{OECD2000, ASTM2023} define equilibrium operationally as a plateau in the sorption-time curve, without specifying a numerical threshold. Because many sources report only an equilibrium contact time without kinetic data, we adopted $f = 0.95$ as a modeling assumption, consistent with the engineering convention of 95\% approach to steady state. This choice is conservative: using $f = 0.99$ would increase estimated $\alpha_k$ by a factor of $\ln(0.01)/\ln(0.05) \approx 1.54$, a modest effect relative to the order-of-magnitude uncertainty in this parameter. When a source stated a specific percentage (e.g., ``90\% removal within 30~min''), we used the stated fraction. A sanity filter rejected any extracted rate outside $10^{-10}$ to \SI{1.0}{s^{-1}}. This extraction recovered 24~data points (16~PFO direct, 7~equilibrium-time, 1~PFO from excerpt) across 11~contaminant-media combinations.
+
+\subsection*{S5.2 Mechanistic upper-bound estimation}
+
+For all 102 contaminant-media combinations, we computed a mechanistic upper bound on $\alpha_k$ using the Wakao-Funazkri correlation for external film mass transfer in packed beds \citep{Wakao1978}:
+%
+\begin{equation}
+\text{Sh} = 2 + 1.1\,\text{Re}^{0.6}\,\text{Sc}^{1/3}
+\tag{S7}
+\end{equation}
+%
+where Sh is the Sherwood number, Re is the particle Reynolds number, and Sc is the Schmidt number, defined as:
+%
+\begin{equation}
+\text{Re} = \frac{\rho_w\, v\, d_p}{\mu}
+\tag{S8}
+\end{equation}
+%
+\begin{equation}
+\text{Sc} = \frac{\mu}{\rho_w\, D_m}
+\tag{S9}
+\end{equation}
+%
+with $\rho_w = \SI{998.0}{kg/m^3}$ and $\mu = \SI{1.002e-3}{Pa.s}$ (water at \SI{20}{\degreeCelsius}), $v$ is the mean Darcy velocity (\SI{1.62e-6}{m/s}, derived from the MPiRe2 hydraulic configuration), $d_p$ is the media grain diameter, and $D_m$ is the molecular diffusion coefficient from Section~S2.
+
+The film mass-transfer coefficient $k_f$ and the volumetric mass-transfer rate were then computed as:
+%
+\begin{equation}
+k_f = \frac{\text{Sh}\cdot D_m}{d_p}
+\tag{S10}
+\end{equation}
+%
+\begin{equation}
+a_s = \frac{6(1 - \varepsilon)}{d_p}
+\tag{S11}
+\end{equation}
+%
+\begin{equation}
+\alpha_{k,\text{mech}} = k_f \cdot a_s
+\tag{S12}
+\end{equation}
+%
+where $a_s$ is the specific surface area assuming spherical grains and $\varepsilon$ is the bed porosity. Media properties are listed in Table~S5.
+
+\begin{table}[h]
+\caption{Table S5. Media grain properties used for Sherwood correlation estimates.}
+\centering
+\begin{tabular}{lccp{5cm}}
+\toprule
+\textbf{Media} & \textbf{$d_p$ (mm)} & \textbf{$\varepsilon$} & \textbf{Description} \\
+\midrule
+Base          & 0.5 & 0.470 & Bioretention sand/loamy sand \\
+Biochar       & 1.0 & 0.400 & Pyrolyzed biomass, mid-range \\
+GAC           & 1.5 & 0.400 & Granular activated carbon \\
+Iron Filings  & 0.5 & 0.360 & Zero-valent iron granules \\
+Wood Chip     & 5.0 & 0.500 & Coarse wood chip mulch \\
+Zeolite       & 1.5 & 0.473 & Natural clinoptilolite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This mechanistic estimate represents an upper bound on $\alpha_k$ because it accounts only for external film resistance. In practice, intraparticle diffusion through microporous sorbents (particularly GAC, biochar, and zeolite) often controls the overall sorption rate, yielding observed $\alpha_k$ values one or more orders of magnitude below the film-transfer limit \citep{Crittenden2012}.
+
+\subsection*{S5.3 Combined strategy and database update policy}
+
+We combined the literature and mechanistic estimates using three decision rules:
+
+(1)~\textit{Literature-supported entries} ($n_\text{lit} \geq 1$). We used the geometric mean of literature values as the best estimate. When literature and mechanistic estimates agreed within one order of magnitude ($|\log_{10}(\text{lit}/\text{mech})| < 1$), we assigned the literature value with reliability~3 ($n \geq 3$) or~4 ($n < 3$). When they disagreed by more than one order of magnitude, we retained the literature value but flagged the entry (reliability~5) for manual review.
+
+(2)~\textit{Undocumented entries} (existing reliability\,=\,5, no literature). We replaced the existing value with the mechanistic upper-bound estimate (reliability~4).
+
+(3)~\textit{Previously documented entries} (existing reliability\,$\leq$\,4, no new literature). We preserved the existing value and appended the mechanistic upper bound to the metadata as a physical consistency check.
+
+This approach yielded 11~literature-updated entries, 14~mechanistic replacements (formerly undocumented), and 77~metadata-only updates. Five contaminant-media combinations were flagged for disagreement exceeding one order of magnitude. All five showed literature values below the mechanistic upper bound, consistent with intraparticle-diffusion control in strongly sorbing systems (Benzo[a]pyrene, Bifenthrin, Fluoranthene, and SRP on Base or Iron Filings media).
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{S6. Domain-Specific Parameter Assignments}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection*{S6.1 Background concentrations}
+
+We set $c_\text{Back} = \SI{0}{mg/L}$ and $s_{k,\text{Back}} = \SI{0}{mg/kg}$ for all contaminant-media combinations. Bioretention cells use freshly installed engineered media with no prior contamination; literature-reported stormwater concentrations represent influent loading, not media background. These 204~entries received reliability score~1 (known boundary condition).
+
+\subsection*{S6.2 Metal-specific constraints}
+
+Metals do not biodegrade or volatilize under environmental conditions. We assigned $t_{1/2,\text{bio}} = 10^{10}$~days (effectively infinite) and $K_\text{vol} = 0$ for all five metals across all six media (60~entries total). These received reliability score~1 and review status ``reviewed.''
+
+% ══════════════════════════════════════════════════════════════════════
+\section*{S7. Validation and Quality Assurance}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection*{S7.1 Physical bounds checking}
+
+We validated all database entries against physical bounds (Table~S6). Entries outside these ranges were flagged for review.
+
+\begin{table}[h]
+\caption{Table S6. Physical bounds enforced during validation and Monte Carlo sampling.}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{Lower bound} & \textbf{Upper bound} & \textbf{Units} \\
+\midrule
+$D_m$               & $10^{-11}$  & $10^{-8}$   & \si{m^2/s}  \\
+$K_d$               & 0           & $10^{7}$    & \si{L/kg}   \\
+$t_{1/2,\text{bio}}$& 0           & $10^{11}$   & d           \\
+$K_\text{vol}$      & 0           & $10^{8}$    & \si{d^{-1}} \\
+$\alpha_k$          & 0           & $10^{3}$    & \si{s^{-1}} \\
+$c_\text{Back}$     & 0           & $10^{3}$    & \si{mg/L}   \\
+$s_{k,\text{Back}}$ & 0           & $10^{6}$    & \si{mg/kg}  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{S7.2 Distribution consistency}
+
+For entries with assigned distributions, we verified internal consistency. Uniform distributions required param1\,$\leq$\,param2 with the mean value near the midpoint. Lognormal distributions required $\sigma_{\ln} \geq 0$ with the expected value $\exp(\mu_{\ln} + \sigma_{\ln}^2/2)$ within one order of magnitude of the reported mean. Normal distributions required $\sigma \geq 0$.
+
+\subsection*{S7.3 Cross-parameter consistency}
+
+Three cross-parameter checks were applied. First, $D_m$ values were verified as identical across all six media for each contaminant (tolerance~1\%), because molecular diffusion is independent of media type. Second, all metal entries were checked for $t_{1/2,\text{bio}} \geq 10^7$~d and $K_\text{vol} \leq 10^{-6}$~\si{d^{-1}}. Third, $c_\text{Back}$ and $s_{k,\text{Back}}$ were verified as zero across all entries.
+
+\subsection*{S7.4 Comparison against original database}
+
+We compared all updated entries against the original database values. Changes within one order of magnitude (73\% of entries) were accepted. Changes between one and two orders of magnitude (6\%) were flagged for manual review. Changes exceeding two orders of magnitude (13\%) were reverted to original values, consistent with EPA quality assurance guidance \citep{EPA2002} and ASTM~D5611, which recommend independent verification for parameter changes exceeding two orders of magnitude. The remaining 8\% fell in the 3 to 10$\times$ range and were accepted with documentation.
+
+Root causes of the extreme outliers were diagnosed and all 46 affected entries were reverted to their original (pre-search) values. Three failure modes accounted for the majority:
+\begin{enumerate}[nosep, leftmargin=2em]
+  \item \textit{$K_\text{vol}$ unit confusion} (37~entries). The automated search retrieved dimensionless Henry's law constants or Henry's law constants in \si{Pa.m^3/mol} rather than first-order volatilization rates in \si{d^{-1}}. All affected $K_\text{vol}$ entries across Caffeine, Carbendazim, DEHP, Fipronil, Bifenthrin, TCPP, and Pyrene were reverted to original values. These entries retain their original reliability scores and are flagged for future manual estimation using EPA EPI Suite HENRYWIN.
+  \item \textit{Caffeine $\alpha_k$ unit error} (1~entry). A literature value of \SI{2055}{s^{-1}} was identified as a rate constant likely reported in \si{d^{-1}} (the value in \si{s^{-1}} would be $2055/86400 = 0.024$, consistent with the mechanistic upper bound of \SI{0.022}{s^{-1}}). The entry was reverted to its original value of \SI{2.78e-6}{s^{-1}}.
+  \item \textit{DEHP $t_{1/2,\text{bio}}$ context mismatch} (4~entries). The literature search returned $t_{1/2} \approx 2700$~d from anaerobic sediment studies, while the original value of $\sim$16~d reflects aerobic soil conditions more representative of bioretention media. Affected entries for Base, GAC, Wood Chip, and Zeolite media were reverted.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════
+\section*{S8. Monte Carlo Sampling}
+% ══════════════════════════════════════════════════════════════════════
+
+Parameter values were sampled from the fitted distributions for each realization of the Monte Carlo simulation:
+
+\textbf{Uniform:} Direct sampling from $\mathcal{U}(\text{param1},\;\text{param2})$.
+
+\textbf{Normal:} Truncated normal sampling between physical bounds (Table~S6), with standardized truncation limits $a = (\text{lower} - \mu)/\sigma$ and $b = (\text{upper} - \mu)/\sigma$.
+
+\textbf{Lognormal:} Sampling from $\text{LN}(\mu_{\ln},\;\sigma_{\ln})$ with upper-bound clipping.
+
+\textbf{No distribution:} Deterministic value (mean).
+
+The default configuration generated 1000~realizations with a fixed random seed (42) for reproducibility. Physical bounds enforced during sampling matched those in Table~S6.
+
+% ══════════════════════════════════════════════════════════════════════
+\section*{S9. Database Summary}
+% ══════════════════════════════════════════════════════════════════════
+
+Table~S7 summarizes the database state before and after the parameter estimation campaign.
+
+\begin{table}[h]
+\caption{Table S7. Database coverage before and after parameter estimation.}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Original} & \textbf{Updated} \\
+\midrule
+Total entries                                      & 732       & 732       \\
+Entries with probability distribution              & 353 (48\%) & 491 (67\%) \\
+Effective coverage (distribution + justified fixed)& 353 (48\%) & 725 (99\%) \\
+Reliability score 1--3 (well-supported)            & 232 (32\%) & 290 (40\%) \\
+True data gaps                                     & $\sim$379 & 7         \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The seven remaining gaps are $t_{1/2,\text{bio}}$ values for SRP across all six media types and TCPP in Base media. SRP is inorganic phosphorus; its removal from solution occurs through precipitation and biological uptake rather than conventional biodegradation, making a half-life parameterization conceptually inappropriate. TCPP is an emerging flame retardant contaminant with limited published environmental fate data.
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{References}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{thebibliography}{99}
+
+\bibitem[Akaike(1974)]{Akaike1974}
+Akaike, H., 1974.
+A new look at the statistical model identification.
+\textit{IEEE Transactions on Automatic Control} AC-19(6), 716--723.
+
+\bibitem[ASTM(2023)]{ASTM2023}
+ASTM, 2023.
+Standard Test Method for 24-h Batch-Type Measurement of Contaminant Sorption by Soils and Sediments.
+ASTM D4646-16(2023). ASTM International, West Conshohocken, PA.
+
+\bibitem[Burnham and Anderson(2002)]{Burnham2002}
+Burnham, K.P., Anderson, D.R., 2002.
+Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach, 2nd~ed.
+Springer, New York.
+
+\bibitem[Crittenden et~al.(2012)]{Crittenden2012}
+Crittenden, J.C., Trussell, R.R., Hand, D.W., Howe, K.J., Tchobanoglous, G., 2012.
+MWH's Water Treatment: Principles and Design, 3rd~ed.
+John Wiley \& Sons, Hoboken, NJ.
+
+\bibitem[EPA(1997)]{EPA1997}
+EPA, 1997.
+Guiding Principles for Monte Carlo Analysis.
+EPA/630/R-97/001. U.S. Environmental Protection Agency, Washington, DC.
+
+\bibitem[EPA(2002)]{EPA2002}
+EPA, 2002.
+Guidance on Quality Assurance Project Plans (EPA QA/G-5).
+EPA/240/R-02/009. U.S. Environmental Protection Agency, Washington, DC.
+
+\bibitem[Gilbert(1987)]{Gilbert1987}
+Gilbert, R.O., 1987.
+Statistical Methods for Environmental Pollution Monitoring.
+Van Nostrand Reinhold, New York.
+
+\bibitem[Jaynes(1957)]{Jaynes1957}
+Jaynes, E.T., 1957.
+Information theory and statistical mechanics.
+\textit{Physical Review} 106(4), 620--630.
+
+\bibitem[Li and Gregory(1974)]{Li1974}
+Li, Y.-H., Gregory, S., 1974.
+Diffusion of ions in sea water and in deep-sea sediments.
+\textit{Geochimica et Cosmochimica Acta} 38(5), 703--714.
+
+\bibitem[Limpert et~al.(2001)]{Limpert2001}
+Limpert, E., Stahel, W.A., Abbt, M., 2001.
+Log-normal distributions across the sciences: keys and clues.
+\textit{BioScience} 51(5), 341--352.
+
+\bibitem[OECD(2000)]{OECD2000}
+OECD, 2000.
+Test No. 106: Adsorption -- Desorption Using a Batch Equilibrium Method.
+OECD Guidelines for the Testing of Chemicals, Section 1. OECD Publishing, Paris.
+
+\bibitem[Ott(1990)]{Ott1990}
+Ott, W.R., 1990.
+A physical explanation of the lognormality of pollutant concentrations.
+\textit{Journal of the Air and Waste Management Association} 40(10), 1378--1383.
+
+\bibitem[Poling et~al.(2001)]{Poling2001}
+Poling, B.E., Prausnitz, J.M., O'Connell, J.P., 2001.
+The Properties of Gases and Liquids, 5th~ed.
+McGraw-Hill, New York.
+
+\bibitem[Wakao and Funazkri(1978)]{Wakao1978}
+Wakao, N., Funazkri, T., 1978.
+Effect of fluid dispersion coefficients on particle-to-fluid mass transfer coefficients in packed beds.
+\textit{Chemical Engineering Science} 33(10), 1375--1384.
+
+\bibitem[Wilke and Chang(1955)]{Wilke1955}
+Wilke, C.R., Chang, P., 1955.
+Correlation of diffusion coefficients in dilute solutions.
+\textit{AIChE Journal} 1(2), 264--270.
+
+\end{thebibliography}
+
+\end{document}

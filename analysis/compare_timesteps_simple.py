@@ -111,15 +111,15 @@ def prepare_contam_file(test_case):
     contam_file = input_path('contam.txt')
 
     contam_data = [
-        test_case['HalfBio'],
-        test_case['Kd1'],
-        test_case['alfak1'],
-        0.0,  # cBack
-        0.0,  # skBack
-        test_case['Kd2'],
-        test_case['alfak1'],  # alfak2
-        test_case['Kvol'],
-        0.0,  # additional parameter
+        test_case['HalfBio'],      # [0] halfbio (d)
+        test_case['Kd1'],          # [1] Kd (L/kg)
+        test_case['alfak1'],       # [2] alfak (1/s)
+        0.0,                       # [3] cBack (mg/L)
+        0.0,                       # [4] skBack (mg/kg)
+        0.0,                       # [5] H'_c (unused)
+        0.0,                       # [6] kL/kG (unused)
+        0.0,                       # [7] K_Lgsur (unused)
+        test_case['Kvol'],         # [8] Kvol (1/d)
     ]
 
     with open(contam_file, 'w') as f:
