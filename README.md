@@ -90,18 +90,16 @@ MPiRe2/
 │   ├── architecture/       # Code design and architecture
 │   ├── setup/              # Setup and configuration guides
 │   ├── results/            # Test results and analysis reports
-│   ├── guides/             # Active user guides and analysis documentation
-│   │   ├── CONTAMINANT_SENSITIVITY_GUIDE.md          # Contaminant sensitivity analysis guide
-│   │   ├── CONTAMINANT_SENSITIVITY_QUICKSTART.md     # Quick reference for sensitivity
-│   │   ├── CONTAMINANT_SENSITIVITY_HYDRAULIC_CONDITIONS.md  # Hydraulic conditions used
+│   ├── guides/             # Active user guides (9 files)
+│   │   ├── SENSITIVITY.md                            # All sensitivity workflows
+│   │   ├── PARAMETER_SENSITIVITY_RANGES.md           # Parameter ranges reference
+│   │   ├── PARAMETERS.md                             # Parameter database, sampling, 17×6 matrix
+│   │   ├── MASS_BALANCE.md                           # Mass balance framework and outputs
+│   │   ├── TESTING.md                                # Test suites and validation
+│   │   ├── NUTRIENTS.md                              # Nutrient modeling capabilities
+│   │   ├── MODEL_LIMITATIONS.md                      # Known limitations and when they matter
 │   │   ├── MODEL_EQUATIONS_VERIFICATION.md           # Equation verification vs. literature
-│   │   ├── PARAMETER_SENSITIVITY_RANGES.md           # Parameter ranges for sensitivity
-│   │   ├── SENSITIVITY_ANALYSIS_GUIDE.md             # General sensitivity guide
-│   │   ├── SENSITIVITY_ANALYSIS_README.md            # Sensitivity README
-│   │   ├── MASS_BALANCE_REVIEW.md                    # Mass balance framework
-│   │   ├── SIMULATION_OUTPUTS_GUIDE.md               # Output file documentation
-│   │   ├── TIMESTEP_COMPARISON_INSTRUCTIONS.md       # Timestep testing guide
-│   │   └── ... (14 total guide files)
+│   │   └── SIMULATION_OUTPUTS_GUIDE.md               # Output file documentation
 │   └── archive/            # Historical documentation (bug fixes, investigations)
 │       └── ... (28 archived debug/fix documents)
 │
@@ -170,22 +168,19 @@ Each folder contains its own README with detailed documentation.
 - [Setup Guide](docs/setup/SETUP_1YEAR_SIMULATION_GUIDE.md) - Configure 73-day simulation
 - [Parameter Correction](docs/setup/PARAMETER_CORRECTION.md) - Cell sizing details
 
-### Sensitivity Analysis
-- [Contaminant Sensitivity Guide](docs/guides/CONTAMINANT_SENSITIVITY_GUIDE.md) - Complete guide for Kd, t_1/2, Kvol, alpha_k
-- [Quick Start Guide](docs/guides/CONTAMINANT_SENSITIVITY_QUICKSTART.md) - Run sensitivity analysis in 5 minutes
-- [Hydraulic Conditions](docs/guides/CONTAMINANT_SENSITIVITY_HYDRAULIC_CONDITIONS.md) - 2018 field data details
-- [Model Equations Verification](docs/guides/MODEL_EQUATIONS_VERIFICATION.md) - Equation validation vs. literature
-- [Parameter Ranges](docs/guides/PARAMETER_SENSITIVITY_RANGES.md) - Sensitivity parameter ranges
+### Running the Model
+- [Testing](docs/guides/TESTING.md) - Quick test, full matrix, comprehensive QA suite, timestep comparison
+- [Sensitivity Analysis](docs/guides/SENSITIVITY.md) - Contaminant, general OAT, and 2D workflows
+- [Parameters](docs/guides/PARAMETERS.md) - Database, Monte Carlo sampling, 17×6 contaminant-media matrix
+- [Parameter Ranges](docs/guides/PARAMETER_SENSITIVITY_RANGES.md) - Min/max for every parameter
 
-### User Guides
-- [Simulation Outputs](docs/guides/SIMULATION_OUTPUTS_GUIDE.md) - Understanding output files
-- [Mass Balance Framework](docs/guides/MASS_BALANCE_REVIEW.md) - Mass tracking and closure
-- [Running Tests](docs/guides/RUNNING_TESTS_INSTRUCTIONS.md) - Test execution
-- [Parameter Sampling](docs/guides/POLLUTANT_PARAMETER_SAMPLING_GUIDE.md) - Monte Carlo guide
-
-### Model Understanding
+### Understanding the Model
+- [Mass Balance](docs/guides/MASS_BALANCE.md) - Tracking, closure methods, output files
+- [Model Limitations](docs/guides/MODEL_LIMITATIONS.md) - What the model doesn't capture and when it matters
+- [Model Equations](docs/guides/MODEL_EQUATIONS_VERIFICATION.md) - Equation validation vs. literature
+- [Simulation Outputs](docs/guides/SIMULATION_OUTPUTS_GUIDE.md) - What each output file contains
+- [Nutrient Modeling](docs/guides/NUTRIENTS.md) - Nutrient capabilities and limitations
 - [Code Architecture](docs/architecture/CODE_ARCHITECTURE_REVIEW.md) - Model overview
-- [Test Matrix Design](docs/guides/TEST_MATRIX_DESIGN.md) - Testing strategy
 
 ### Results
 - [Test Results](docs/results/QUICK_TEST_RESULTS_SUMMARY.md) - Validation summary
